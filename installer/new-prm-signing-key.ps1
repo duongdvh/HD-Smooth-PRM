@@ -5,6 +5,11 @@ $ErrorActionPreference = 'Stop'
 $repo = 'duongdvh/HD-Smooth-PRM'
 $backup = Join-Path $env:LOCALAPPDATA 'SmoothPrmSigning\update-v1.dpapi'
 $publicPath = Join-Path $PSScriptRoot 'prm-update-public-key.bin'
+$existing = [IO.File]::ReadAllBytes($publicPath)
+if ($existing.Length -ne 72) { throw 'Expected a P-256 public key.' }
+if (($existing | Where-Object { $_ -ne 0 }) -and -not (Test-Path -LiteralPath $backup)) {
+    throw 'A signing key is already configured. No matching local backup exists; keep the existing Actions secret.'
+}
 $null = Get-Command gh -ErrorAction Stop
 gh auth status
 if ($LASTEXITCODE -ne 0) { throw 'Authenticate GitHub CLI first.' }

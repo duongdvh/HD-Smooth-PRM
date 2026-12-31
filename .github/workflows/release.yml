@@ -51,6 +51,20 @@ jobs:
           $package = "out\Smooth-PRM-$env:VERSION-x64.msi"
           & .\target\release\smooth.exe --verify-update $package | Out-Host
           if ($LASTEXITCODE -ne 0) { throw 'Update signature verification failed.' }
+      - name: Test installation and removal on the runner
+        shell: pwsh
+        run: |
+          $package = (Resolve-Path "out\Smooth-PRM-$env:VERSION-x64.msi").Path
+          $installed = Join-Path $env:LOCALAPPDATA 'Programs\Smooth PRM\smooth.exe'
+          $setup = Start-Process msiexec.exe -ArgumentList "/i `"$package`" /qn /norestart" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "MSI install failed: $($setup.ExitCode)" }
+          try {
+            $reported = & $installed --version | Out-String
+            if ($LASTEXITCODE -ne 0 -or $reported.Trim() -ne "Smooth PRM $env:VERSION") { throw 'Installed version mismatch.' }
+          } finally {
+            $remove = Start-Process msiexec.exe -ArgumentList "/x `"$package`" /qn /norestart" -Wait -PassThru
+            if ($remove.ExitCode -ne 0 -or (Test-Path -LiteralPath $installed)) { throw 'MSI removal failed.' }
+          }
       - name: Publish installer and detached signature
         env:
           GH_TOKEN: ${{ github.token }}

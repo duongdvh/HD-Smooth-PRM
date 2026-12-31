@@ -46,7 +46,7 @@ cargo test --workspace
 detached signature with the new executable before publishing the MSI and `.msi.sig` together.
 The signing step reads `SMOOTH_PRM_UPDATE_SIGNING_KEY` (base64 PKCS#8, ECDSA P-256) from Actions secrets. Its public key must
 match [the key embedded in the app](installer/prm-update-public-key.bin). Older installed versions need that same key to accept an update.
-For the first release, the maintainer must run `.\installer\new-prm-signing-key.ps1` in PowerShell 7.2+ with authenticated GitHub CLI. It stores a DPAPI backup for the current Windows user, uploads only the private key to the Actions secret via stdin, and writes the public key to the repository. Commit only that public key; never commit the backup or private key. A zero-filled placeholder cannot sign or verify updates. Local builds only require the public key. A maintainer with the matching Windows DPAPI backup can sign a build with
+The 1.0.0 signing key is held in GitHub Actions secrets; no local DPAPI backup was created for this key. Do not delete or replace the secret or embedded key: installed versions require the original key to verify updates. For a fresh, not-yet-released product, `.\installer\new-prm-signing-key.ps1` can initialize a key and a DPAPI backup using authenticated GitHub CLI. Never commit a backup or private key. Local builds only require the public key. A maintainer with the matching Windows DPAPI backup can sign a build with
 `.\installer\sign-update.ps1 -Version x.y.z -LocalKey` in PowerShell 7.2+ and check it with
 `target\release\smooth.exe --verify-update out\Smooth-PRM-x.y.z-x64.msi` (exit code 0 on success).
 Try installing and upgrading with Windows Installer before tagging a release. Windows Installer blocks downgrades.
