@@ -48,6 +48,7 @@ pub mod topic {
     pub const PLAYERS: u32 = 1 << 24;
     pub const KEYBOARD: u32 = 1 << 25;
     pub const SECONDS: u32 = 1 << 26;
+    pub const DESKS: u32 = 1 << 27;
     pub const ALL: u32 = u32::MAX;
 }
 
@@ -88,6 +89,7 @@ pub fn topics(st: &State, w: &What) -> u32 {
         What::Calendar => CLOCK | AGENDA | LISTS | NOTES | ICONS | EDIT | VIEW | TIMER,
         What::Island(I::Status) => CLOCK | NET | SOUND | POWER | WEATHER | PRIVACY | NOTES | TIMER | KEYBOARD | SECONDS,
         What::Island(I::Tray) => TRAY | ICONS,
+        What::Island(I::Desktops) | What::Widget(I::Desktops) => DESKS,
         What::Island(I::Apps) | What::Widget(I::Apps) => APPS | ICONS | EDIT | STATS | LIMITS | TIMER | MEDIA,
         What::Island(I::Memory) => STATS | LIMITS | CLOCK | ICONS,
         What::Island(I::Cpu | I::Gpu | I::Disk | I::Network) => STATS | LIMITS | CLOCK,

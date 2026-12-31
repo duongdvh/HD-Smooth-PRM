@@ -211,6 +211,20 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
                 What::Menu(Menu::Tile(Island::Disk))
             }
         }
+        "desktops" | "desktops-unavailable" | "desktops-panel" | "settings-desktops" => {
+            st.cfg.bar.toggle_widget(Island::Desktops);
+            if name != "desktops-unavailable" {
+                st.desks = smooth_core::desks::Desks::read(&[[1; 16], [2; 16], [3; 16]].concat(), &[2; 16]);
+            }
+            match name {
+                "desktops-panel" => What::Widget(Island::Desktops),
+                "settings-desktops" => {
+                    st.editor.widget = Some(Island::Desktops);
+                    What::Settings(Page::Widgets)
+                }
+                _ => What::Island(Island::Desktops),
+            }
+        }
         "home" => What::Home,
         "month" => {
             st.month = true;

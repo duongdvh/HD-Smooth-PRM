@@ -282,6 +282,7 @@ pub enum Act {
     Keyboard(os::keyboard::Profile),
     TouchKeyboard,
     Desktop,
+    DeskStep(i32),
     WindowsNotifications,
     Tray(usize),
     TrayMenu(usize),
@@ -503,6 +504,7 @@ pub struct State {
     pub icons: RefCell<HashMap<String, Option<Rc<Bitmap>>>>,
     pub wanted: RefCell<HashSet<String>>,
 
+    pub desks: Option<smooth_core::desks::Desks>,
     pub track: Option<os::media::Track>,
     pub players: Vec<os::media::Player>,
     pub cover: Option<(Arc<Pixels>, Rc<Bitmap>, Option<Color>)>,
@@ -622,6 +624,7 @@ impl State {
             shortcuts: vec![],
             icons: Default::default(),
             wanted: Default::default(),
+            desks: None,
             track: None,
             players: vec![],
             cover: None,

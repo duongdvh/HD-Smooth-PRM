@@ -59,6 +59,9 @@ impl<'a, 'p> Flow<'_, 'a, 'p> {
 
 pub fn size(st: &State, sh: &Shared, ctx: Ctx, i: Island) -> (f32, f32) {
     let h = if i == Island::Pill { pill_height(st) } else { st.cfg.bar.height() };
+    if i == Island::Desktops {
+        return (136.0, h);
+    }
     let mut f = Flow { ui: None, sh, c: st.pal, x: 0.0, h };
     island(&mut f, st, ctx, i);
     (f.x.ceil(), h)
@@ -84,6 +87,9 @@ fn compact(s: &str, max: usize) -> String {
     format!("{}…", s.chars().take(take).collect::<String>())
 }
 pub fn draw(ui: &mut Ui, i: Island) {
+    if i == Island::Desktops {
+        return desktop_controls(ui, ui.p.area(), true);
+    }
     let (st, ctx, c, h) = (ui.st, ui.ctx, ui.c, ui.p.area().h);
     let sh = ui.p.shared();
     if let Some(whole) = whole(st, i) {
@@ -211,7 +217,52 @@ fn whole(st: &State, i: Island) -> Option<(String, Act)> {
         Island::Github => w("GitHub"),
         Island::ScreenTime => w("Screen time"),
         Island::Wallpaper => w("Wallpaper"),
-        Island::Status | Island::Apps | Island::Tray => None,
+        Island::Status | Island::Apps | Island::Tray | Island::Desktops => None,
+    }
+}
+
+/// Number and total, with explicit adjacent controls. A folded tile opens the same controls.
+pub(super) fn desktop_controls(ui: &mut Ui, area: Rect, on_bar: bool) {
+    let c = ui.c;
+    let desks = ui.st.desks;
+    let label = desks.map_or("—".to_owned(), |d| format!("{}/{}", d.number(), d.count()));
+    let detail = if desks.is_some() { label.clone() } else { tr("Desktop information unavailable").into() };
+    let name = tr("Virtual desktops");
+    let alt = Act::Open(What::Menu(Menu::Tile(Island::Desktops)));
+    let mut a = area.center(area.w.min(136.0), area.h.min(44.0));
+    let arrow = |ui: &mut Ui, r, by, glyph, text: &str| {
+        let enabled = desks.and_then(|d| d.step(by)).is_some();
+        ui.p.icon(glyph, r, 15.0, if enabled { c.text } else { c.faint });
+        if enabled {
+            let s = ui.spot(r, text, 12.0, Act::DeskStep(by));
+            s.tip = Some(text.into());
+            s.detail = detail.clone();
+            if on_bar {
+                s.alt = alt.clone();
+            }
+        }
+    };
+    let right = if a.w >= 130.0 {
+        arrow(ui, a.cut_left(38.0), -1, g::LEFT, tr("Previous desktop"));
+        Some(a.cut_right(38.0))
+    } else {
+        None
+    };
+    let r = a.inset(2.0, 5.0);
+    ui.p.fill(r, 10.0, c.track);
+    if r.w >= 48.0 {
+        ui.center(&label, r, 13.0, 600, c.text);
+    } else {
+        ui.p.icon(g::APPS, r, 16.0, c.text);
+    }
+    let s = ui.spot(a, name, 10.0, Act::Toggle(What::Widget(Island::Desktops)));
+    s.detail = detail.clone();
+    s.tip = Some(format!("{name}: {detail}"));
+    if on_bar {
+        s.alt = alt.clone();
+    }
+    if let Some(r) = right {
+        arrow(ui, r, 1, g::RIGHT, tr("Next desktop"));
     }
 }
 

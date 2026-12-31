@@ -300,8 +300,24 @@ Every file is written next to the old one and then swapped in, so a power cut le
 - `SMOOTH_SCREEN=1` uses that monitor only, counted from 0; `1,2` uses both. `SMOOTH_TEST=1` is for automatic checks: the program takes neither the focus nor the clipboard.
 - `cargo run -p smooth-platform --example probe -- <part>` prints what the platform layer sees.
 
+## Virtual desktops
+
+The opt-in tile shows the current desktop number and total, with adjacent switch buttons and wheel navigation.
+It reuses the read-only registry notification technique from [fursonek/smooth v0.7.1](https://github.com/fursonek/smooth/tree/v0.7.1) (GPL-3.0).
+The watcher sleeps in `WaitForMultipleObjects`, posts only changed readings, and stops when the tile and its controls are not needed.
+No registry values are written. The shell never guesses the current desktop from a missing or malformed list.
+
+The public [IVirtualDesktopManager](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-ivirtualdesktopmanager) cannot switch the active desktop.
+Only an explicit click or wheel notch requests one adjacent switch, through the existing marked `SendInput` implementation of the documented Win+Ctrl+Left/Right shortcuts.
+This is simulated keyboard input, not code injection into another process. There is no private COM interface, DLL injection, registry write, desktop creation/deletion, replacement of Win+Tab or automatic switching.
+The display updates from Explorer, not from assuming that a shortcut succeeded. Secure desktops, elevated windows, held modifiers or policies can block the shortcut.
+
+**Limitations:** Explorer's HKCU VirtualDesktops values are undocumented and may be absent or moved on particular Windows versions or sessions (including older Windows 10 layouts).
+When missing/inconsistent, the tile shows unavailable and refuses to switch. Windows manages virtual desktops across displays; the tile does not offer independent desktops per monitor.
+The numeric layout is stable, folds to a control button or moves to the existing overflow when space is tight; switch again with the next action, no wrap-around.
+
 ## Left out on purpose
 
 - An assistant to chat with: not before 1.0. It needs keys, a renderer for answers, and a good reason to be in a shell.
 - Updates that install themselves: a shell should not restart in the middle of something.
-- Replacing Win+Tab and virtual desktops: Windows has no public interface for them.
+- Replacing Win+Tab: Windows has no public interface for its Task View; the desktop tile only requests native adjacent switches.

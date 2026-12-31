@@ -24,6 +24,7 @@ Xem [PROJECT_UPDATES.md](PROJECT_UPDATES.md) để theo dõi các thay đổi ch
 ## Tính năng chính
 
 - **Taskbar tùy chỉnh** có các ô hiển thị ứng dụng, ngày và thời tiết, CPU, GPU, RAM, ổ đĩa, mạng, giới hạn AI, hoạt động GitHub và thời gian sử dụng. Bạn có thể kéo để đổi thứ tự, chỉnh vị trí, tự động ẩn hoặc chỉ hiển thị trên màn hình chính.
+- **Desktop ảo**: vào *Cài đặt → Widget → Desktop ảo → Hiện trên Taskbar* để bật ô số desktop hiện tại/tổng số. Bấm mũi tên hoặc lăn chuột trên ô để chuyển liền kề; bấm số ở giữa để mở điều khiển khi thanh bị thu gọn. Win+Tab vẫn do Windows quản lý. Khi Explorer không cung cấp dữ liệu, ô hiện dấu gạch ngang và không chuyển desktop.
 - **Home và vùng thông báo giữa Taskbar** hiển thị nhạc, bộ hẹn giờ, chế độ tập trung, lịch, việc cần làm, thông báo và nội dung bạn vừa sao chép.
 - **Lịch sử clipboard** mở bằng <kbd>Win</kbd>+<kbd>V</kbd>, hỗ trợ văn bản, liên kết, ảnh và tệp. Có thể tìm kiếm, ghim mục thường dùng, xem mã QR của liên kết và nhận dạng chữ trong ảnh qua Windows OCR.
 - **Start và tìm kiếm** mở bằng phím Windows. Tìm ứng dụng, tệp, cài đặt, phép tính và lệnh nhanh như `timer 10`.

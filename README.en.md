@@ -124,6 +124,10 @@ Drag a tile on the bar, or use *Move left* and *Move right* in its menu. In *Set
 a row and then its destination, or use the arrows. Press <kbd>Esc</kbd> to cancel. The same page lets you lock dragging
 on the bar, adjust spacing, switch to compact readings and bring back hidden widgets.
 
+**Virtual desktops.** Enable *Settings → Widgets → Virtual desktops → Show on the bar* (off by default).
+The number shows the current desktop and total count. Click the left/right arrows or scroll on the tile to switch one desktop at a time without wrapping. Click the number to open the controls, including when the tile is folded or in the overflow menu.
+Win+Tab remains Windows' Task View. If Explorer does not expose the desktop information, the tile shows a dash and switching is unavailable.
+
 To use Vietnamese, select *Settings → General → Language → Tiếng Việt*.
 
 Turn on *Settings → Taskbar → Floating panels* to open Start, search, quick settings and other panels above the bar without moving its icons.

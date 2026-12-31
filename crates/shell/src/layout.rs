@@ -366,6 +366,24 @@ mod tests {
     }
 
     #[test]
+    fn virtual_desktop_tile_preserves_old_layout_and_fits_or_overflows() {
+        let fonts = shared();
+        let (mut ctx, mut st) = screen(1920.0, 1080.0);
+        assert!(!st.cfg.bar.shows(Island::Desktops));
+        st.cfg.bar.toggle_widget(Island::Desktops);
+        st.desks = smooth_core::desks::Desks::read(&[[1; 16], [2; 16], [3; 16]].concat(), &[2; 16]);
+        let row = islands(&st, &fonts, &mut ctx, None);
+        assert!(row.iter().any(|(i, r)| *i == Island::Desktops && r.w == 136.0));
+        st.cfg.bar.geometry.priority.insert(Island::Desktops, Priority::Overflow);
+        ctx.w = 800.0;
+        let row = islands(&st, &fonts, &mut ctx, None);
+        assert!(!row.iter().any(|(i, _)| *i == Island::Desktops));
+        assert!(crate::views::widgets::more(&st, ctx).iter().any(|(_, a)| matches!(a, crate::state::Act::Open(crate::state::What::Widget(Island::Desktops)))));
+        st.cfg.bar.toggle_widget(Island::Desktops);
+        assert!(!st.cfg.bar.shows(Island::Desktops));
+    }
+
+    #[test]
     fn wrapping_changes_the_reserved_area_only_when_the_second_line_is_needed() {
         let fonts = shared();
         let (mut ctx, mut st) = screen(920.0, 720.0);

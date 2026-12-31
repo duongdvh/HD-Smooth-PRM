@@ -27,6 +27,16 @@ pub struct At {
 }
 
 impl App {
+    pub fn step_desktop(&mut self, by: i32) {
+        if self.run.hands_off || self.game {
+            return;
+        }
+        let Some(right) = self.st.desks.and_then(|d| d.step(by)) else { return };
+        if !smooth_platform::keys::desktop_step(right) {
+            self.say(tr("Virtual desktops"), tr("Desktop switch unavailable"));
+        }
+    }
+
     pub fn act(&mut self, a: Act, at: At) {
         // A menu is gone once something was chosen from it.
         if at.slot == Slot::Menu {
@@ -424,6 +434,7 @@ impl App {
                     util::open("osk.exe");
                 }
             }
+            Act::DeskStep(by) => self.step_desktop(by),
             Act::Desktop => {
                 self.close(true);
                 if !self.run.hands_off {

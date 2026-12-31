@@ -2,8 +2,21 @@
 use super::*;
 use smooth_core::appearance::Scope;
 
-pub(super) const TILES: &[Island] =
-    &[Island::Network, Island::Disk, Island::Cpu, Island::Memory, Island::Gpu, Island::Bluetooth, Island::Ai, Island::Github, Island::ScreenTime, Island::Wallpaper, Island::Media, Island::Timer];
+pub(super) const TILES: &[Island] = &[
+    Island::Network,
+    Island::Disk,
+    Island::Cpu,
+    Island::Memory,
+    Island::Gpu,
+    Island::Bluetooth,
+    Island::Ai,
+    Island::Github,
+    Island::ScreenTime,
+    Island::Wallpaper,
+    Island::Media,
+    Island::Timer,
+    Island::Desktops,
+];
 
 pub(super) fn rows(l: &mut List) {
     let st = l.ui.st;
@@ -43,6 +56,7 @@ pub(super) fn rows(l: &mut List) {
         }
         Island::Github => l.button("GitHub", "", tr("Configure"), Act::Open(What::Settings(Page::Feeds))),
         Island::ScreenTime => l.button(tr("Screen time"), "", tr("Privacy"), Act::Open(What::Settings(Page::Privacy))),
+        Island::Desktops => l.note(tr("Click the arrows or scroll to switch desktops. Win+Tab stays unchanged.")),
         Island::Wallpaper => l.button(tr("Wallpaper"), "", tr("Choose"), Act::Open(What::Widget(i))),
         _ => {}
     }
@@ -55,15 +69,17 @@ pub(super) fn rows(l: &mut List) {
             c.bar.widgets.actions.insert(i, v);
         }) as Change
     };
-    l.pick(
-        tr("On click"),
-        "",
-        &[
-            (tr("Panel"), click == WidgetAction::Panel, action(WidgetAction::Panel)),
-            (tr("Settings"), click == WidgetAction::Settings, action(WidgetAction::Settings)),
-            (tr("Task Manager"), click == WidgetAction::TaskManager, action(WidgetAction::TaskManager)),
-        ],
-    );
+    if i != Island::Desktops {
+        l.pick(
+            tr("On click"),
+            "",
+            &[
+                (tr("Panel"), click == WidgetAction::Panel, action(WidgetAction::Panel)),
+                (tr("Settings"), click == WidgetAction::Settings, action(WidgetAction::Settings)),
+                (tr("Task Manager"), click == WidgetAction::TaskManager, action(WidgetAction::TaskManager)),
+            ],
+        );
+    }
     placement(l, i);
     l.section(tr("Tile appearance"));
     l.button(tile(i).1, "", tr("Glass and colour"), Command::Scope(Scope::Tile(i)).into());
