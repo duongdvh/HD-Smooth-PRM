@@ -399,6 +399,14 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
         "carried" => What::Carried(61),
         "quick" => What::Quick(Quick::Main),
         "calendar" => What::Calendar,
+        "lunar-home" | "lunar-calendar" | "lunar-menu" => {
+            demo_lunar(st);
+            match name {
+                "lunar-home" => What::Home,
+                "lunar-menu" => What::Menu(Menu::Lunar(st.day)),
+                _ => What::Calendar,
+            }
+        }
         "keyboard" => What::Keyboard,
         "tray-overflow" | "tray-quick" | "tray-pins" | "tray-bar" | "tray-open" => {
             demo_tray(st, !matches!(name, "tray-open" | "tray-overflow"));
@@ -753,6 +761,20 @@ fn paint(gfx: &Rc<Gfx>, st: &State, list: &[What], scale: f32) -> Result<(u32, u
     Ok((pw, ph, px))
 }
 
+fn demo_lunar(st: &mut State) {
+    use smooth_core::lunar::Repeat;
+    use smooth_core::store::LunarReminder;
+    let day = Date::new(2025, 7, 25);
+    st.now = day.at(480);
+    st.day = day;
+    st.month = true;
+    st.calendar_month = true;
+    st.cfg.home.calendar = true;
+    st.cfg.home.media = false;
+    st.events.clear();
+    st.own = vec![OwnEvent { title: tr("Lunar day 1").into(), start: day.at(0), lunar: Some(LunarReminder { repeat: Repeat::Monthly { day: 1 }, last_notice: None }) }];
+}
+
 fn demo_tray(st: &mut State, multiple_pins: bool) {
     for (id, label) in [
         ("Microsoft.Windows.Explorer", "Explorer"),
@@ -963,7 +985,7 @@ fn demo(dark: bool, wall: Option<&str>, accent: Option<Color>) -> State {
     let ev = |t: &str, place: &str, d: i64, m: i64, len: i64| Event { title: t.into(), place: place.into(), start: day.add(d).at(m), end: day.add(d).at(m + len), all_day: false, link: None };
     st.events = vec![ev("Design review", "Small room", 0, 990, 45), ev("Dinner with Ola", "", 0, 1140, 90), ev("Dentist", "", 2, 600, 30), ev("Release day", "", 4, 540, 60)];
     st.events[0].link = Some("https://meet.google.com/abc-defg-hij".into());
-    st.own = vec![OwnEvent { title: "Call the bank".into(), start: day.at(17 * 60 + 30) }];
+    st.own = vec![OwnEvent { title: "Call the bank".into(), start: day.at(17 * 60 + 30), lunar: None }];
     st.weather = Some(Weather {
         temp: 17.0,
         feels: 15.4,

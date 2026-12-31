@@ -7,6 +7,7 @@ use smooth_core::date::Date;
 use smooth_core::edit::TextBox;
 use smooth_core::feeds::{Town, Weather};
 use smooth_core::ics::Event;
+use smooth_core::lunar;
 use smooth_core::release::{Memory, Release, Version};
 use smooth_core::stash::{Sort, Stash};
 use smooth_core::store::{OwnEvent, ScreenTime, Todo};
@@ -72,6 +73,7 @@ pub enum Menu {
     StartFolder(u64),
     StartDestinations(String, usize),
     MediaSources,
+    Lunar(Date),
     /// Asks first: many uninstallers do not.
     Uninstall(String),
     File(String),
@@ -270,6 +272,8 @@ pub enum Act {
     Day(Date),
     Month,
     EventDelete(usize),
+    AddLunar(Date, lunar::Repeat),
+    ShowLunarDay(Date),
     Field(Field),
     Submit(Field),
     Slide(Slide),
@@ -374,6 +378,7 @@ pub enum To {
     Sender,
     /// A thread of T3 Code.
     Thread(String),
+    Lunar(Date),
     Update,
 }
 
@@ -1086,14 +1091,32 @@ impl State {
             own: None,
             link: e.link.as_deref(),
         });
-        let own =
-            self.own.iter().enumerate().filter(move |(_, e)| (a..b).contains(&e.start)).map(|(i, e)| AgendaItem { start: e.start, end: e.start, title: &e.title, place: "", own: Some(i), link: None });
+        let lunar = lunar::convert(day);
+        let own = self.own.iter().enumerate().filter_map(move |(i, e)| {
+            let start = e.occurrence(day, lunar)?;
+            Some(AgendaItem { start, end: start, title: &e.title, place: if e.lunar.is_some() { smooth_core::i18n::tr("Lunar reminder") } else { "" }, own: Some(i), link: None })
+        });
         calendars.chain(own)
     }
     pub fn agenda(&self, day: Date) -> Vec<AgendaItem<'_>> {
         let mut items: Vec<_> = self.appointments(day).collect();
         items.sort_by(|a, b| a.start.cmp(&b.start).then(a.title.cmp(b.title)));
         items
+    }
+    /// Notice once per Vietnamese civil date, after 08:00 UTC+7.
+    pub fn lunar_notices(&mut self, utc: i64) -> Vec<String> {
+        if self.cfg.context.presentation || self.quiet() || !self.cfg.bar.home_tile.popups_enabled() || !self.cfg.alerts.in_pill || smooth_core::date::minutes(utc + lunar::UTC_OFFSET) < 480 {
+            return Vec::new();
+        }
+        let day = lunar::vietnam_day(utc);
+        let date = lunar::convert(day);
+        let mut titles = Vec::new();
+        for event in &mut self.own {
+            if event.take_lunar_notice(day, date) {
+                titles.push(event.title.clone());
+            }
+        }
+        titles
     }
     pub fn unread(&self) -> usize {
         self.notes.len()
@@ -1103,6 +1126,29 @@ impl State {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lunar_notifications_respect_timezone_privacy_and_deduplication() {
+        use smooth_core::store::LunarReminder;
+        let mut st = State::new(Config::first_run(), os::util::system_look());
+        st.cfg.alerts.in_pill = true;
+        st.cfg.alerts.do_not_disturb = false;
+        let first = Date::new(2025, 6, 25);
+        let leap = Date::new(2025, 7, 25);
+        st.own.push(OwnEvent { title: "First".into(), start: first.at(0), lunar: Some(LunarReminder { repeat: lunar::Repeat::Monthly { day: 1 }, last_notice: None }) });
+        let utc = first.at(480) - lunar::UTC_OFFSET;
+        assert_eq!(st.agenda(leap).len(), 1);
+        assert!(st.lunar_notices(utc - 1).is_empty());
+        st.cfg.context.presentation = true;
+        assert!(st.lunar_notices(utc).is_empty());
+        st.cfg.context.presentation = false;
+        st.cfg.alerts.do_not_disturb = true;
+        assert!(st.lunar_notices(utc).is_empty());
+        st.cfg.alerts.do_not_disturb = false;
+        assert_eq!(st.lunar_notices(utc), ["First"]);
+        assert!(st.lunar_notices(utc + 60).is_empty());
+        assert_eq!(st.lunar_notices(leap.at(720) - lunar::UTC_OFFSET), ["First"]);
+    }
 
     #[test]
     fn taskbar_requests_the_edge_app_id_and_respects_profile_visibility() {
@@ -1259,7 +1305,7 @@ mod tests {
             assert_eq!((v.len(), v[0].start, v[0].end), (1, day.at(0), day.add(1).at(0)));
         }
         assert!(st.agenda(d.add(2)).is_empty());
-        st.own.push(OwnEvent { title: "Dentist".into(), start: d.at(540) });
+        st.own.push(OwnEvent { title: "Dentist".into(), start: d.at(540), lunar: None });
         st.events[0].link = Some("https://meet.google.com/abc".into());
         let items = st.agenda(d);
         assert_eq!(items[0].link, Some("https://meet.google.com/abc"));

@@ -36,6 +36,19 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
     let i = |glyph, label: &str, act| Some(Item { glyph, label: label.into(), act, bad: false });
     let bad = |glyph, label: &str, act| Some(Item { glyph, label: label.into(), act, bad: true });
     match m {
+        Menu::Lunar(day) => {
+            use smooth_core::lunar::{self, Repeat};
+            let Some(date) = lunar::convert(*day) else { return vec![] };
+            [
+                (g::CALENDAR, tr("Annual lunar anniversary"), Repeat::annually(date)),
+                (g::CALENDAR, tr("Monthly lunar day 1"), Repeat::Monthly { day: 1 }),
+                (g::MOON, tr("Monthly full moon (day 15)"), Repeat::Monthly { day: 15 }),
+            ]
+            .into_iter()
+            .filter(|(_, _, repeat)| repeat.first_from_selection(*day).is_some())
+            .map(|(glyph, label, repeat)| i(glyph, label, Act::AddLunar(*day, repeat)))
+            .collect()
+        }
         Menu::MediaSources => {
             use smooth_platform::media::source_id;
             let preferred = source_id(&st.cfg.home.media_source);

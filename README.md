@@ -44,6 +44,14 @@ Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên 
 
 Nếu muốn tự biên dịch, cần Rust với bộ công cụ MSVC x64, Visual Studio C++ Build Tools và .NET 10 SDK. Tại thư mục dự án, chạy `.\build-msi.ps1` trong PowerShell để tạo bộ cài trong thư mục `out`.
 
+## Lịch âm Việt Nam
+
+Mở Home hoặc bấm đồng hồ (Win+N) để xem lịch dương kèm ngày âm Việt Nam theo UTC+7. Dấu `*` chỉ tháng nhuận; chọn ngày để xem đầy đủ ngày/tháng/năm âm. Lịch hỗ trợ ngày dương 1901–2100 và hoạt động offline.
+
+Chọn một ngày, nhập tên nhắc việc (không bắt buộc) vào ô thêm sự kiện, rồi bấm **Thêm nhắc âm lịch (tên ở trên)**. Chọn giỗ hằng năm, mùng một hoặc rằm hằng tháng. Mùng một và rằm lặp cả trong tháng nhuận; giỗ chỉ lặp đúng ngày, tháng và trạng thái nhuận đã chọn (bỏ qua năm không có ngày đó). Với nhắc hằng tháng, lịch chuyển đến kỳ đầu tiên từ ngày đã chọn. Nút xóa trên một kỳ nhắc xóa cả chuỗi.
+
+Nhắc việc xuất hiện trên pill từ 08:00 giờ Việt Nam, một lần mỗi ngày đến hạn, khi Smooth đang chạy và bật popup thông báo. Chế độ tập trung, không làm phiền và Presentation mode hoãn thông báo; không nhắc bù ngày đã qua. Các nhắc được lưu trên máy cùng sự kiện riêng; không gửi lên mạng.
+
 ## Quyền riêng tư và khôi phục Taskbar
 
 Ứng dụng không có telemetry và không yêu cầu tài khoản. Tính năng kiểm tra cập nhật, thời tiết, lịch trực tuyến và các nguồn giới hạn AI chỉ liên hệ dịch vụ tương ứng khi được bật hoặc cấu hình. Lịch sử clipboard được bảo vệ bằng Windows DPAPI cho tài khoản đang dùng.

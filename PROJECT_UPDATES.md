@@ -77,3 +77,22 @@ Nhấp chuột phải vào pill → **Nhận tiền bằng VietQR** để chọn
 - `cargo test --workspace --locked --no-fail-fast` trong thư mục tạm riêng có 401 bài đạt, 3 bài được đánh dấu bỏ qua. Sáu bài mới dùng dữ liệu giả để kiểm tra chuỗi, CRC, danh mục ngân hàng, đầu vào, giải mã ma trận, lưu và đọc lại bằng DPAPI, lỗi lưu và chặn tạo mã khi trình chiếu.
 - Đã dựng giao diện sáng/tối bằng `--render` cho tiếng Việt và tiếng Ba Lan. Bộ đọc độc lập jsQR đọc đúng chuỗi mẫu từ 7 ảnh mã, gồm các mức 100%, 125%, 150% và 200%. Cả 4 ảnh khi bật trình chiếu đều không có mã.
 - Chưa thử trên MSVC, chưa quét bằng ứng dụng ngân hàng hoặc chuyển tiền thật.
+
+## 2026-12-31 — Phần 3: Lịch âm Việt Nam (UTC+7)
+
+### Điểm cập nhật chính
+- Lịch Home và Win+N hiển thị ngày/tháng âm trong từng ô ngày dương, có dấu `*` cho tháng nhuận và ngày âm đầy đủ trong nhãn ngày đã chọn (kể cả nhãn UI Automation). Thêm menu giỗ hằng năm, mùng một và rằm hằng tháng. Bản dịch Việt/Ba Lan đầy đủ.
+- Bộ chuyển đổi Rust dùng bảng âm lịch UTC+7 cho ngày dương 1901–2100. Bảng được tạo trước bằng [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy) (MIT, Don Cross) và [quy tắc lịch âm Việt Nam của Hồ Ngọc Đức](https://www.xemamlich.uhm.vn/calrules_en.html); mã tái tạo tại `scripts/generate-lunar.cjs`. Không thêm dependency runtime hay gọi mạng.
+- Nhắc lặp được lưu cùng sự kiện riêng (JSON tương thích với dữ liệu cũ), xuất hiện trong lịch và dùng cơ chế popup hiện có trên mỗi Tick::Minute. Lưu ngày nhắc gần nhất để tránh lặp khi mở lại ứng dụng; không xóa chuỗi khi dọn sự kiện cũ.
+
+### Điều đáng chú ý
+- Nhắc mùng một/rằm gồm cả tháng nhuận; giỗ khớp đúng ngày, tháng và trạng thái nhuận, bỏ qua năm không có ngày đó (kể cả tháng thiếu ngày 30). Chọn ngày, nhập tên tùy chọn ở ô thêm sự kiện, bấm nút thêm nhắc âm; xóa một kỳ sẽ xóa cả chuỗi.
+- Nhắc mặc định từ 08:00 UTC+7, một lần trong ngày đến hạn khi app chạy và popup thông báo được bật. Hoãn nếu có popup khác, Focus, DND hoặc Presentation mode; không nhắc bù ngày trước. Lịch dương và sự kiện dương vẫn theo giờ Windows; ngày âm của từng ô được tính theo ngày dân sự Việt Nam.
+- Giới hạn 4 mục agenda hiển thị cùng lúc là hành vi có sẵn; không đổi trong phần này. Ngoài phạm vi bảng, lịch dương tiếp tục hoạt động, không dự báo ngày âm ngoài phạm vi.
+
+### Kiểm tra thực tế
+- Windows x64, Rust GNU (MSVC không sẵn có): `cargo fmt --all`, `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` và `cargo test --workspace --locked --no-fail-fast` đều thành công; 402 test đạt, 0 lỗi, 3 test có sẵn ignored. Build GNU có cảnh báo tài nguyên icon do thiếu công cụ biên dịch resource, không phát sinh lỗi Rust.
+- Kiểm thử 29/01/2025, 17/02/2026, 06/02/2027 đều là mùng 1 tháng 1 âm; 25/07/2025 là mùng 1 tháng 6 nhuận. Kiểm tra ngày liên tục trong toàn khoảng 1901–2100, khác biệt UTC+7 năm 1985, rằm trong tháng nhuận, ngày đầu kỳ, biên giờ Việt Nam, tương thích JSON, dedup sau serialize/deserialize và hoãn thông báo trong DND/Presentation mode. Bảng tạo lại có SHA-256 trùng khớp.
+- `cargo build -p smooth-shell --locked` đạt. Render Direct2D với `--render lunar-home`, `lunar-calendar`, `lunar-menu` (12 ảnh: Việt/Ba Lan × hai theme × ba view), xem trực quan và chỉnh nhãn Ba Lan bị rút gọn. Các test chiều cao lịch và cuộn Home đạt.
+- Chưa thử tương tác live trên taskbar, popup vào thời điểm 08:00 thực, khởi động lại app thật, UIA với trình đọc màn hình, DPI/màn hình vật lý hoặc MSVC/MSI. Đã mô phỏng thời điểm và lưu/đọc JSON trong test, không chỉnh đồng hồ hay thay taskbar trên máy người dùng.
+- [Nhánh thay đổi riêng](https://github.com/duongdvh/HD-Smooth-PRM/compare/main...feat/vietnamese-lunar-calendar). Không đổi phiên bản, không tag và không phát hành.
