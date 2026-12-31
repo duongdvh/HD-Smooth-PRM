@@ -1,4 +1,4 @@
-# Contributing to Smooth Pro
+# Contributing to Smooth PRM
 
 HD-Smooth-PRM is maintained and developed by [@duongdvh](https://github.com/duongdvh). For the current project, please direct contributions, issues and release coordination to this repository and its maintainer.
 
@@ -48,7 +48,7 @@ The signing step reads `SMOOTH_UPDATE_SIGNING_KEY` (base64 PKCS#8, ECDSA P-256) 
 match [the key embedded in the app](installer/update-public-key.bin). Older installed versions need that same key to accept an update.
 Local builds only require the public key. A maintainer with the matching Windows DPAPI backup can sign a build with
 `.\installer\sign-update.ps1 -Version x.y.z -LocalKey` in PowerShell 7.2+ and check it with
-`target\release\smooth.exe --verify-update out\Smooth-Pro-x.y.z-x64.msi` (exit code 0 on success).
+`target\release\smooth.exe --verify-update out\Smooth-PRM-x.y.z-x64.msi` (exit code 0 on success).
 Try installing and upgrading with Windows Installer before tagging a release. Windows Installer blocks downgrades.
 
 ## Reporting a problem

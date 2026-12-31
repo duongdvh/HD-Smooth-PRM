@@ -4,6 +4,10 @@
 
 Tài liệu này nêu các thay đổi đáng chú ý của **HD-Smooth-PRM** để người dùng và người phát triển theo dõi. Lịch sử phiên bản và ghi chú phát hành đã có trong [CHANGELOG.md](CHANGELOG.md); không coi những thay đổi tài liệu dưới đây là một bản phát hành phần mềm.
 
+## 2026-12-31 — Tên sản phẩm Smooth PRM
+
+Đổi tên ứng dụng, nhãn tiếng Việt và Ba Lan, bộ cài MSI và gói tải trên CI thành Smooth PRM. Trình cập nhật dùng kho duongdvh/HD-Smooth-PRM. Bản cài hiện có tiếp tục dùng thư mục dữ liệu cũ, đường dẫn chương trình và đăng ký khởi động của Windows. Lịch sử phát hành của dự án nguồn giữ tên tại thời điểm phát hành. Format toàn workspace, Clippy của smooth-core và 258 test của crate này đạt trên Linux. Chưa thử nâng cấp đè trên máy Windows có bản cài cũ.
+
 ## 2026-12-31 — Nghiệm thu tích hợp Phần 1–5
 
 [PR #8](https://github.com/duongdvh/HD-Smooth-PRM/pull/8) ghép năm PR tính năng. Khi bật Presentation, ứng dụng đóng bảng VietQR và xóa mã cùng các trường nhập trước khi bắt đầu đếm ngược.

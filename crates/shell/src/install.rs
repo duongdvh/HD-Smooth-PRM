@@ -20,6 +20,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 
 type Done = windows::core::Result<()>;
 
+const RUN_NAME: &str = "Smooth Pro"; // Keep Windows startup registration and its user-selected state.
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 /// Task Manager's switch for it.
 const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
@@ -35,7 +36,7 @@ fn wrong(m: impl std::fmt::Display) -> Error {
 /// Check standalone launches before taking over Explorer. Recovery and MSI maintenance must still run.
 pub fn check_windows() -> Done {
     if util::WindowsVersion::current() == util::WindowsVersion::Unsupported {
-        return Err(wrong(tr("Smooth Pro requires Windows 10 x64 version 1909 (build 18363) or later, or Windows 11 x64.")));
+        return Err(wrong(tr("Smooth PRM requires Windows 10 x64 version 1909 (build 18363) or later, or Windows 11 x64.")));
     }
     Ok(())
 }
@@ -52,7 +53,7 @@ fn startup_link() -> windows::core::Result<PathBuf> {
 const STARTUP_APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder";
 
 pub fn startup_disabled() -> bool {
-    let (key, name) = if cfg!(feature = "msi") { (STARTUP_APPROVED, STARTUP_NAME) } else { (APPROVED, APP) };
+    let (key, name) = if cfg!(feature = "msi") { (STARTUP_APPROVED, STARTUP_NAME) } else { (APPROVED, RUN_NAME) };
     util::reg_bytes(HKEY_CURRENT_USER, key, name).is_some_and(|b| b.first().is_some_and(|b| b & 1 != 0))
 }
 
@@ -127,7 +128,7 @@ pub fn autostart() -> bool {
     if cfg!(feature = "msi") {
         return !startup_disabled() && startup_link().is_ok_and(|p| matches!(startup_args(&p, &exe()).as_deref(), Some("" | STARTUP)));
     }
-    !startup_disabled() && util::reg_text(HKEY_CURRENT_USER, RUN, APP).is_some()
+    !startup_disabled() && util::reg_text(HKEY_CURRENT_USER, RUN, RUN_NAME).is_some()
 }
 pub fn set_autostart(on: bool) -> Done {
     if cfg!(feature = "msi") {
@@ -142,11 +143,11 @@ pub fn set_autostart(on: bool) -> Done {
         util::reg_delete(HKEY_CURRENT_USER, STARTUP_APPROVED, STARTUP_NAME);
         return Ok(());
     }
-    util::reg_delete(HKEY_CURRENT_USER, APPROVED, APP);
+    util::reg_delete(HKEY_CURRENT_USER, APPROVED, RUN_NAME);
     if on {
-        util::reg_set_text(HKEY_CURRENT_USER, RUN, APP, &format!("\"{}\"", exe().display()))
+        util::reg_set_text(HKEY_CURRENT_USER, RUN, RUN_NAME, &format!("\"{}\"", exe().display()))
     } else {
-        util::reg_delete(HKEY_CURRENT_USER, RUN, APP);
+        util::reg_delete(HKEY_CURRENT_USER, RUN, RUN_NAME);
         Ok(())
     }
 }
@@ -158,7 +159,7 @@ pub(crate) fn home() -> PathBuf {
     folder("LOCALAPPDATA", r"Programs\Smooth Pro")
 }
 fn shortcut() -> PathBuf {
-    folder("APPDATA", r"Microsoft\Windows\Start Menu\Programs\Smooth Pro.lnk")
+    folder("APPDATA", r"Microsoft\Windows\Start Menu\Programs\Smooth PRM.lnk")
 }
 
 /// Ask the running copy to leave, and wait until its file is free.
@@ -193,6 +194,10 @@ pub fn install() -> Done {
     }
     let path = to.to_string_lossy();
     apps::write_link(&shortcut(), &path, "", tr("A desktop shell for Windows 10 and 11"))?;
+    let old_link = shortcut().with_file_name("Smooth Pro.lnk");
+    if startup_target(&old_link, &to).is_some() {
+        let _ = std::fs::remove_file(old_link);
+    }
     let size = to.metadata().map(|m| m.len() / 1024).unwrap_or(0) as u32;
     for (k, v) in [
         ("DisplayName", APP),
@@ -209,8 +214,8 @@ pub fn install() -> Done {
     }
     if from != to {
         // From now on Windows starts the installed copy, not the downloaded one.
-        if util::reg_text(HKEY_CURRENT_USER, RUN, APP).is_some() {
-            util::reg_set_text(HKEY_CURRENT_USER, RUN, APP, &format!("\"{path}\""))?;
+        if util::reg_text(HKEY_CURRENT_USER, RUN, RUN_NAME).is_some() {
+            util::reg_set_text(HKEY_CURRENT_USER, RUN, RUN_NAME, &format!("\"{path}\""))?;
         }
         Command::new(&to).spawn().map_err(wrong)?;
     }
@@ -231,7 +236,7 @@ pub fn refresh() {
 /// Undo all of it. Settings and lists are deleted only when the user says so.
 pub fn uninstall() -> Done {
     let ask = |text: &str, kind| unsafe { MessageBoxW(None, &HSTRING::from(text), &HSTRING::from(APP), kind | MB_SETFOREGROUND) };
-    if ask(tr("Remove Smooth Pro from this computer?"), MB_YESNO | MB_ICONQUESTION) != IDYES {
+    if ask(tr("Remove Smooth PRM from this computer?"), MB_YESNO | MB_ICONQUESTION) != IDYES {
         return Ok(());
     }
     let to = home().join("smooth.exe");
@@ -250,7 +255,7 @@ pub fn uninstall() -> Done {
     if ours && ask(tr("Delete your settings, notes and lists too?"), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES {
         let _ = std::fs::remove_dir_all(util::data_dir());
     }
-    ask(tr("Smooth Pro has been removed."), MB_OK | MB_ICONINFORMATION);
+    ask(tr("Smooth PRM has been removed."), MB_OK | MB_ICONINFORMATION);
     if exe() == to {
         // A running program cannot delete itself, so a command does it a moment later:
         // this one file, and its folder if nothing else is in it.
@@ -268,7 +273,7 @@ pub fn failed(e: &Error) {
         return eprintln!("{e}");
     }
     unsafe {
-        MessageBoxW(None, &HSTRING::from(e.message()), w!("Smooth Pro"), MB_OK | MB_ICONERROR);
+        MessageBoxW(None, &HSTRING::from(e.message()), w!("Smooth PRM"), MB_OK | MB_ICONERROR);
     }
 }
 
@@ -520,7 +525,7 @@ mod tests {
     #[test]
     fn startup_shortcut_migration_and_repair_respect_opt_in() {
         unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok().unwrap() };
-        let dir = std::env::temp_dir().join(format!("Smooth Pro startup {}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Smooth PRM startup {}", std::process::id()));
         let link = dir.join(STARTUP_NAME);
         let program = std::env::current_exe().unwrap();
         assert!(!repair_startup(&link, &program, false));
@@ -530,11 +535,11 @@ mod tests {
         let wrong_target = dir.join("old-smooth.exe");
         assert!(!repair_startup(&link, &wrong_target, false));
         assert_eq!(startup_args(&link, &program).as_deref(), Some(STARTUP));
-        apps::write_link(&link, &program.to_string_lossy(), "--try", "Smooth Pro").unwrap();
+        apps::write_link(&link, &program.to_string_lossy(), "--try", "Smooth PRM").unwrap();
         assert!(!repair_startup(&link, &program, false));
         assert!(repair_startup(&link, &program, true));
         assert_eq!(startup_args(&link, &program).as_deref(), Some(STARTUP));
-        apps::write_link(&link, &program.to_string_lossy(), "", "Smooth Pro").unwrap();
+        apps::write_link(&link, &program.to_string_lossy(), "", "Smooth PRM").unwrap();
         assert!(repair_startup(&link, &program, false));
         assert_eq!(startup_args(&link, &program).as_deref(), Some(STARTUP));
         // Replace the binary without changing the path, as an MSI upgrade does.

@@ -39,4 +39,4 @@ pub mod workspace;
 pub use smooth_shapes::{color, geom, rect, Rect};
 
 /// The one place the product name lives.
-pub const APP: &str = "Smooth Pro";
+pub const APP: &str = "Smooth PRM";
