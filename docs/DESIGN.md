@@ -144,6 +144,10 @@ mouse from ours, or the bar would stand still for as long. Only copying is offer
 The picture on the pointer is ours: Windows draws one only over programs that ask for it, and none on the way there. It leans back from the way it
 goes, and a screenshot that nobody took flies back into the pill.
 
+## Lyrics
+
+Opt-in `home.lyrics` gates the LRCLIB lookup and all text display, including in Presentation mode. The parser, query normalization and duration matching in `core/lyrics.rs` are adapted from [fursonek/smooth v0.7.1](https://github.com/fursonek/smooth/blob/v0.7.1/crates/core/src/lyrics.rs), GPL-3.0. A single HTTPS worker searches by title and artist after a 1.2-second delay; the response is capped at 512 KiB. Its generation is invalidated on song change, opt-out or Presentation mode. No disk cache, retries on the same track, or work when idle. A timed line schedules the next visible change; the Home tab uses existing list scrolling/paging. Plain lyrics remain Home-only. LRCLIB can log metadata and request information; see its [privacy policy](https://lrclib.net/privacy).
+
 ## Taskbar
 
 1. `hide` writes the current state of the taskbar to `taskbar.txt`, then sets it to hide itself and hides its windows. While the file

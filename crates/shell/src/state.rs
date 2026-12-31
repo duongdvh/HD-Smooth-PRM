@@ -135,6 +135,7 @@ pub enum Tab {
     Stash,
     Todo,
     Notes,
+    Lyrics,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -504,6 +505,7 @@ pub struct State {
     pub wanted: RefCell<HashSet<String>>,
 
     pub track: Option<os::media::Track>,
+    pub lyrics: smooth_core::lyrics::Lookup,
     pub players: Vec<os::media::Player>,
     pub cover: Option<(Arc<Pixels>, Rc<Bitmap>, Option<Color>)>,
     pub levels: [f32; os::audio::BANDS],
@@ -623,6 +625,7 @@ impl State {
             icons: Default::default(),
             wanted: Default::default(),
             track: None,
+            lyrics: Default::default(),
             players: vec![],
             cover: None,
             levels: Default::default(),
@@ -1024,6 +1027,25 @@ impl State {
             self.code.as_ref().filter(|c| c.until > now).map(|_| Pill::Code)
         }
     }
+    pub fn lyrics_enabled(&self) -> bool {
+        self.cfg.home.lyrics && !self.cfg.context.presentation
+    }
+    pub fn lyrics_key(&self) -> Option<(String, f64)> {
+        let t = self.track.as_ref().filter(|_| self.lyrics_enabled())?;
+        Some((smooth_core::lyrics::address(&t.title, &t.artist, t.duration)?, t.duration))
+    }
+    pub fn lyric_song(&self) -> Option<&smooth_core::lyrics::Song> {
+        self.lyrics_enabled().then_some(self.lyrics.song.as_ref()).flatten()
+    }
+    pub fn lyric_line(&self) -> Option<usize> {
+        let song = self.lyric_song().filter(|s| s.synced)?;
+        smooth_core::lyrics::line_at(&song.lines, self.track.as_ref()?.now())
+    }
+    pub fn current_lyric(&self) -> Option<&str> {
+        self.track.as_ref().filter(|t| t.playing)?;
+        let i = self.lyric_line()?;
+        self.lyric_song()?.lines.get(i).map(|l| l.text.as_str()).filter(|l| !l.is_empty())
+    }
     pub fn pill(&self) -> Pill {
         let tile = &self.cfg.bar.home_tile;
         if let Some(alert) = self.transient_pill() {
@@ -1032,7 +1054,7 @@ impl State {
             Pill::Timer
         } else if self.cfg.context.presentation {
             Pill::Idle
-        } else if tile.player && !self.cfg.bar.shows(Island::Media) && self.track.as_ref().is_some_and(|t| t.playing) {
+        } else if tile.player && (!self.cfg.bar.shows(Island::Media) || self.lyric_song().is_some_and(|s| s.synced)) && self.track.as_ref().is_some_and(|t| t.playing) {
             Pill::Media
         } else if let Some(i) = self.next_event().filter(|_| tile.events) {
             Pill::Next(i)

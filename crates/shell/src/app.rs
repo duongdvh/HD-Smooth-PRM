@@ -42,6 +42,8 @@ pub enum Tick {
     TrayAlert,
     InputLanguage,
     Second,
+    LyricsFetch,
+    LyricLine,
     Stats,
     /// Something the pill shows has run out.
     Pill,
@@ -457,6 +459,12 @@ impl App {
 
     /// Repaint what changed and find out when something happens next.
     fn settle(&mut self) -> Option<Instant> {
+        if self.st.lyrics.sync(self.st.lyrics_key()) {
+            self.cancel(Tick::LyricsFetch);
+            self.cancel(Tick::LyricLine);
+            self.st.home_page = if self.st.tab == Tab::Lyrics { 0 } else { self.st.home_page };
+            self.dirty |= topic::MEDIA;
+        }
         if self.dirty != 0 {
             self.aside();
             let dirty = std::mem::take(&mut self.dirty);
@@ -575,6 +583,7 @@ impl App {
         } else {
             self.cancel(Tick::TrayClock);
         }
+        self.lyrics_demand();
         // The second hand: a running timer, or a song that is being looked at.
         let home = self.shown.panel.as_ref().is_some_and(|p| p.what == What::Home);
         let playing = self.st.track.as_ref().is_some_and(|t| t.playing);
@@ -603,6 +612,33 @@ impl App {
                 audio::stop_listening();
                 for s in &self.screens {
                     s.levels(&[0.0; 5], Duration::from_millis(250));
+                }
+            }
+        }
+    }
+
+    fn lyrics_visible(&self) -> bool {
+        self.visible
+            && !self.game
+            && self.st.lyrics_enabled()
+            && self.st.track.as_ref().is_some_and(|t| t.playing)
+            && (self.panel() == Some(&What::Home) && self.st.cfg.home.media
+                || self.st.cfg.bar.home_tile.player && self.screens.iter().any(|s| s.side == Side::Here && self.st.shows_on(s.m.id, Island::Pill)))
+    }
+    fn lyrics_demand(&mut self) {
+        let visible = self.lyrics_visible();
+        if visible && !self.run.hands_off && self.st.lyrics.ready() {
+            self.after(Tick::LyricsFetch, 1200);
+        } else {
+            self.cancel(Tick::LyricsFetch);
+        }
+        self.cancel(Tick::LyricLine);
+        let read = self.panel() == Some(&What::Home) && self.st.tab == Tab::Lyrics;
+        if visible && (read || self.st.pill() == Pill::Media) {
+            if let (Some(song), Some(track)) = (self.st.lyric_song().filter(|s| s.synced), self.st.track.as_ref()) {
+                let now = track.now();
+                if let Some(line) = song.lines.iter().find(|l| l.at > now && l.at <= track.duration) {
+                    self.after(Tick::LyricLine, ((line.at - now) * 1000.0).ceil() as u64 + 5);
                 }
             }
         }
@@ -641,6 +677,17 @@ impl App {
                 self.expire_clips();
                 self.after(Tick::Minute, (60 - self.st.now.rem_euclid(60)) as u64 * 1000 + 20);
             }
+            Tick::LyricsFetch => {
+                if self.st.lyrics.sync(self.st.lyrics_key()) {
+                    self.dirty |= topic::MEDIA;
+                } else if self.lyrics_visible() && !self.run.hands_off {
+                    if let Some((generation, url, duration)) = self.st.lyrics.begin() {
+                        jobs::lyrics(&self.link, generation, url, duration);
+                        self.dirty |= topic::MEDIA;
+                    }
+                }
+            }
+            Tick::LyricLine => self.dirty |= topic::MEDIA,
             Tick::Second => {
                 if self.st.timer.as_ref().is_some_and(|t| t.paused.is_none() && t.left().is_zero()) {
                     self.timer_done();
@@ -1041,6 +1088,10 @@ impl App {
                     None => st.cover = None,
                 }
                 st.track = t;
+                self.dirty |= topic::MEDIA;
+            }
+            Msg::Lyrics(generation, song) => {
+                st.lyrics.finish(generation, song);
                 self.dirty |= topic::MEDIA;
             }
             Msg::Levels(v) => {
