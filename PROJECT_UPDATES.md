@@ -31,6 +31,10 @@ Trong Win+V, nhấp chuột phải vào văn bản hoặc bấm **Aa** ở khung
 - Chỉ xử lý trên máy khi người dùng chọn lệnh. Dán kết quả bằng Ctrl+V. Mục gốc giữ nguyên cả trạng thái ghim. Không thêm bản sao vào lịch sử của ứng dụng để tránh đẩy mục gốc ra khi lịch sử đầy.
 - Khi kết quả không đổi, ứng dụng giữ nguyên clipboard. Công cụ bỏ qua URL, email, mã trong dấu nháy ngược, khối mã có hàng rào và dòng có cú pháp lập trình nhận diện được. Cách nhận diện dựa trên quy tắc nên có thể nhầm từ tiếng Anh giống Telex hoặc mã trông như văn xuôi.
 
+### 2026-12-31 — Giữ nguyên liên kết tệp trong [PR #2](https://github.com/duongdvh/HD-Smooth-PRM/pull/2)
+
+Khi đổi sang chữ thường, `MỞ file:/C:/TaiLieu/ABC` cho kết quả `mở file:/C:/TaiLieu/ABC`. Test hồi quy đã tái hiện lỗi trước khi sửa và kiểm tra cả tiền tố viết hoa/thường trong ngoặc cùng nội dung, trạng thái ghim của mục gốc. Trên Linux, format toàn workspace, Clippy của smooth-core và 242 test của crate này đều đạt. Chưa thử dán sang ứng dụng Windows trong lượt sửa.
+
 ### Kiểm tra
 
 - Windows GNU, Rust 1.101.0. `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` và `cargo build --locked -p smooth-shell` thành công. Bản thử có cảnh báo không biên dịch được tài nguyên biểu tượng.

@@ -97,7 +97,9 @@ fn code_line(line: &str) -> bool {
 }
 
 fn address(word: &str) -> bool {
-    word.contains('@') || word.contains("://") || word.trim_matches(|c: char| !c.is_alphanumeric()).contains('.') || word.starts_with("localhost:")
+    let token = word.trim_start_matches(|c: char| !c.is_alphanumeric());
+    let file_url = token.get(..6).is_some_and(|prefix| prefix.eq_ignore_ascii_case("file:/"));
+    file_url || word.contains('@') || word.contains("://") || word.trim_matches(|c: char| !c.is_alphanumeric()).contains('.') || word.starts_with("localhost:")
 }
 
 fn unaccent(s: &str, out: &mut String) {
@@ -261,6 +263,8 @@ mod tests {
                 check(tool, text, text);
             }
         }
+        check(Lower, "MỞ file:/C:/TaiLieu/ABC", "mở file:/C:/TaiLieu/ABC");
+        check(Upper, "mở (FiLe:/C:/TaiLieu/abc)", "MỞ (FiLe:/C:/TaiLieu/abc)");
         let protected = "https://x.vn/Đỏ?q=Ab&lang=VI A.B@Example.vn `let x = 'Xin';`";
         check(Upper, &format!("chào {protected} nhé"), &format!("CHÀO {protected} NHÉ"));
         check(Telex, "Vieetj\nconst a = 'Vieetj';\nchaof", "Việt\nconst a = 'Vieetj';\nchào");
