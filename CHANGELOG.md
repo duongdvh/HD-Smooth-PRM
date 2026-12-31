@@ -1,5 +1,23 @@
 # Changes
 
+## 1.0.0 — Smooth PRM first release
+
+### English
+
+- Vietnamese clipboard tools, offline VietQR, lunar calendar, workspaces, Presentation mode, image tools, optional synced lyrics and virtual desktop indicator.
+- Separate installer, settings and signed update channel from Smooth Pro. Close Smooth Pro before running Smooth PRM.
+- The display wake issue was not reproduced; no speculative fix was made.
+
+### Tiếng Việt
+
+- Công cụ chữ Việt, VietQR ngoại tuyến, lịch âm, bối cảnh làm việc, chế độ trình chiếu, công cụ ảnh, lời bài hát tùy chọn và desktop ảo.
+- Bộ cài, dữ liệu và kênh cập nhật có chữ ký độc lập với Smooth Pro. Thoát Smooth Pro trước khi chạy Smooth PRM.
+- Chưa tái hiện được lỗi màn hình thức dậy; không sửa đoán.
+
+### Credits
+
+Based on Smooth by fursonek and Smooth Pro by 100dayvibecoding; original history and GPL-3.0 terms retained.
+
 ## 1.2.2 — Home calendar and Taskbar notifications
 
 ### English

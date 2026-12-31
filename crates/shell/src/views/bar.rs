@@ -60,6 +60,9 @@ impl<'a, 'p> Flow<'_, 'a, 'p> {
 
 pub fn size(st: &State, sh: &Shared, ctx: Ctx, i: Island) -> (f32, f32) {
     let h = if i == Island::Pill { pill_height(st) } else { st.cfg.bar.height() };
+    if i == Island::Desktops {
+        return (136.0, h);
+    }
     let mut f = Flow { ui: None, sh, c: st.pal, x: 0.0, h };
     island(&mut f, st, ctx, i);
     (f.x.ceil(), h)
@@ -85,6 +88,9 @@ fn compact(s: &str, max: usize) -> String {
     format!("{}…", s.chars().take(take).collect::<String>())
 }
 pub fn draw(ui: &mut Ui, i: Island) {
+    if i == Island::Desktops {
+        return desktop_controls(ui, ui.p.area(), true);
+    }
     let (st, ctx, c, h) = (ui.st, ui.ctx, ui.c, ui.p.area().h);
     let sh = ui.p.shared();
     if let Some(whole) = whole(st, i) {
@@ -199,7 +205,7 @@ fn whole(st: &State, i: Island) -> Option<(String, Act)> {
             Pill::Presentation => (format!("{} · {}", st.presentation_label(), tr("Stop presentation")), Act::Set(Rc::new(|c| c.context.presentation = false))),
             Pill::Shot => (tr("Screenshot").into(), Act::Open(What::Shot)),
             Pill::Code => (format!("{}: {}", tr("Copy"), st.code.as_ref()?.digits), Act::CopyCode),
-            Pill::Media => (st.track.as_ref().map(|t| format!("{} – {}", t.title, t.artist))?, Act::Toggle(What::Home)),
+            Pill::Media => (st.current_lyric().map(str::to_owned).or_else(|| st.track.as_ref().map(|t| format!("{} – {}", t.title, t.artist)))?, Act::Toggle(What::Home)),
             _ => (tr("Home").to_string(), Act::Toggle(What::Home)),
         }),
         Island::Media => w("Music"),
@@ -215,7 +221,52 @@ fn whole(st: &State, i: Island) -> Option<(String, Act)> {
         Island::Github => w("GitHub"),
         Island::ScreenTime => w("Screen time"),
         Island::Wallpaper => w("Wallpaper"),
-        Island::Status | Island::Apps | Island::Tray => None,
+        Island::Status | Island::Apps | Island::Tray | Island::Desktops => None,
+    }
+}
+
+/// Number and total, with explicit adjacent controls. A folded tile opens the same controls.
+pub(super) fn desktop_controls(ui: &mut Ui, area: Rect, on_bar: bool) {
+    let c = ui.c;
+    let desks = ui.st.desks;
+    let label = desks.map_or("—".to_owned(), |d| format!("{}/{}", d.number(), d.count()));
+    let detail = if desks.is_some() { label.clone() } else { tr("Desktop information unavailable").into() };
+    let name = tr("Virtual desktops");
+    let alt = Act::Open(What::Menu(Menu::Tile(Island::Desktops)));
+    let mut a = area.center(area.w.min(136.0), area.h.min(44.0));
+    let arrow = |ui: &mut Ui, r, by, glyph, text: &str| {
+        let enabled = desks.and_then(|d| d.step(by)).is_some();
+        ui.p.icon(glyph, r, 15.0, if enabled { c.text } else { c.faint });
+        if enabled {
+            let s = ui.spot(r, text, 12.0, Act::DeskStep(by));
+            s.tip = Some(text.into());
+            s.detail = detail.clone();
+            if on_bar {
+                s.alt = alt.clone();
+            }
+        }
+    };
+    let right = if a.w >= 130.0 {
+        arrow(ui, a.cut_left(38.0), -1, g::LEFT, tr("Previous desktop"));
+        Some(a.cut_right(38.0))
+    } else {
+        None
+    };
+    let r = a.inset(2.0, 5.0);
+    ui.p.fill(r, 10.0, c.track);
+    if r.w >= 48.0 {
+        ui.center(&label, r, 13.0, 600, c.text);
+    } else {
+        ui.p.icon(g::APPS, r, 16.0, c.text);
+    }
+    let s = ui.spot(a, name, 10.0, Act::Toggle(What::Widget(Island::Desktops)));
+    s.detail = detail.clone();
+    s.tip = Some(format!("{name}: {detail}"));
+    if on_bar {
+        s.alt = alt.clone();
+    }
+    if let Some(r) = right {
+        arrow(ui, r, 1, g::RIGHT, tr("Next desktop"));
     }
 }
 
@@ -1086,18 +1137,22 @@ fn pill(f: &mut Flow, st: &State) {
             });
             f.gap(10.0);
             let w = f.sh.measure(&t.title, 13.0, 600, None).0.max(f.sh.measure(&t.artist, 11.5, 400, None).0).ceil() + 2.0;
-            let shown = w.clamp(60.0, 210.0);
+            let synced = st.lyric_song().is_some_and(|s| s.synced) && t.playing;
+            let shown = if synced { 210.0 } else { w.clamp(60.0, 210.0) };
             f.add(shown, |ui, r| {
-                let full = ui.p.measure(&t.title, 13.0, 600);
-                let (title, artist) = if t.artist.is_empty() { (r, None) } else { (rect(r.x, 6.0, r.w, 18.0), Some(rect(r.x, 23.0, r.w, 16.0))) };
+                let lyric = t.playing.then(|| st.current_lyric()).flatten();
+                let main = lyric.unwrap_or(&t.title);
+                let sub = if lyric.is_some() { t.title.as_str() } else { t.artist.as_str() };
+                let full = ui.p.measure(main, 13.0, 600);
+                let (title, artist) = if sub.is_empty() { (r, None) } else { (rect(r.x, 6.0, r.w, 18.0), Some(rect(r.x, 23.0, r.w, 16.0))) };
                 let style = Ui::style(13.0, 600, c.text, Align::Left);
                 if full > r.w && st.cfg.look.marquee && st.look.animations {
-                    ui.out.marquee = Some((title, t.title.clone(), style));
+                    ui.out.marquee = Some((title, main.to_owned(), style));
                 } else {
-                    ui.p.text(&t.title, title, style);
+                    ui.p.text(main, title, style);
                 }
                 if let Some(a) = artist {
-                    ui.text(&t.artist, a, 11.5, 400, c.dim);
+                    ui.text(sub, a, 11.5, 400, c.dim);
                 }
             });
             f.gap(14.0);

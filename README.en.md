@@ -13,8 +13,8 @@
 Smooth PRM takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
 written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account.
 
-> **Smooth PRM 1.2.2** fixes overlapping dates in Home at high display scaling and centres alerts on compact Taskbars. The x64 MSI supports Windows 11 and Windows 10 version 1909 (build 18363) or newer in preview.
-> [Smooth PRM releases](https://github.com/duongdvh/HD-Smooth-PRM/releases) · [Release notes](CHANGELOG.md)
+> **Smooth PRM 1.0.0** is the first independent release. Do not run the original Smooth Pro and Smooth PRM at the same time. Download only an MSI published on the release page.
+> [Download the latest x64 MSI](https://github.com/duongdvh/HD-Smooth-PRM/releases/latest) · [Release notes](CHANGELOG.md)
 
 ## About Smooth PRM
 
@@ -59,7 +59,7 @@ three speeds.
 notification, a volume change, a microphone or camera in use, a login code to copy. Click it and it becomes the home panel:
 
 - player with seeking, timer and focus mode;
-- stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program;
+- stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program; drop 1–20 images to get optional offline image tools (see below);
 - to-do list, notifications, calendar. “Dentist at 3 pm tomorrow” is enough to add an event.
 
 **Receive with VietQR.** Right-click the pill and choose **Receive with VietQR**. Enter a bank short name, code (e.g. `VCB`) or BIN from the offline list and check the bank shown. Enter the account number (up to 19 digits, including any leading zeros). Optionally enter a positive whole VND amount of up to 13 digits and an unaccented note of up to 25 printable ASCII characters.
@@ -140,6 +140,10 @@ Drag a tile on the bar, or use *Move left* and *Move right* in its menu. In *Set
 a row and then its destination, or use the arrows. Press <kbd>Esc</kbd> to cancel. The same page lets you lock dragging
 on the bar, adjust spacing, switch to compact readings and bring back hidden widgets.
 
+**Virtual desktops.** Enable *Settings → Widgets → Virtual desktops → Show on the bar* (off by default).
+The number shows the current desktop and total count. Click the left/right arrows or scroll on the tile to switch one desktop at a time without wrapping. Click the number to open the controls, including when the tile is folded or in the overflow menu.
+Win+Tab remains Windows' Task View. If Explorer does not expose the desktop information, the tile shows a dash and switching is unavailable.
+
 To use Vietnamese, select *Settings → General → Language → Tiếng Việt*.
 
 Turn on *Settings → Taskbar → Floating panels* to open Start, search, quick settings and other panels above the bar without moving its icons.
@@ -161,6 +165,16 @@ Select a day, optionally type a title in the add-event field, then choose **Add 
 The pill reminds once per due Vietnamese day from 08:00, while Smooth is running with notification popups enabled. Focus, Do not disturb and Presentation mode defer reminders; missed days are not replayed. Reminders are kept locally with personal events.
 Right-click the clock for the Windows notification centre. Select the far right corner to show or restore the desktop.
 
+### Image tools on the pill
+
+Drop 1–20 image files on the pill and choose **Compress to JPEG (75%)**, resize the long side to **1280/1920 px (PNG)**, or **Merge images into PDF** (one A4 page per image, in drop order). Choose **Keep in stash** to skip processing; the original group is always stashed as before. Right-click an image-file group in Win+V to reopen Image tools. Mixed or non-image groups keep the existing stash behavior.
+
+Results go in a fresh `Smooth output` (or numbered) folder beside the first source and appear in the stash. Sources and previous results are never overwritten. Processing uses the installed Windows WIC codecs offline (HEIC/AVIF require the corresponding codec); limits are 40 megapixels and 128 MiB per source. Compression skips a result that is not smaller, PNG resize keeps transparency and never upscales; JPEG/PDF composite transparency on white. Only the first frame is used and metadata is not copied. PDF caps each image at 2400 px on the long side and fails as a whole if any image fails.
+
+### Lyrics (LRCLIB)
+
+Off by default. Enable **Settings → Home → Lyrics** to send the song title and artist to `lrclib.net`. When timed lyrics are available, the activity pill shows the current line; the Home Lyrics tab lets you scroll or page through all lines. Plain lyrics are shown in Home only. Presentation mode hides lyrics and stops future requests (an already-started request may finish but its result is discarded). Lyrics are held in memory only. Based on [Smooth v0.7.1 by fursonek](https://github.com/fursonek/smooth/tree/v0.7.1), GPL-3.0.
+
 ## Your taskbar always comes back
 
 Replacing a part of the system is only acceptable if it can never leave you without one.
@@ -173,8 +187,8 @@ Replacing a part of the system is only acceptable if it can never leave you with
 
 ## Getting it
 
-Run `winver` to check your build. The `Smooth-PRM-<version>-x64.msi` installer supports Windows 11 x64 and, from Smooth PRM 1.2.1, Windows 10 x64 build 18363 or newer in preview. It installs for the current user in
-`%LOCALAPPDATA%\Programs\Smooth Pro`. Open **Smooth PRM** from Start. The package is unsigned and Windows may show
+Run `winver` to check your build. The `Smooth-PRM-<version>-x64.msi` installer supports Windows 11 x64 and, Windows 10 x64 build 18363 or newer in preview. It installs for the current user in
+`%LOCALAPPDATA%\Programs\Smooth PRM`. Open **Smooth PRM** from Start. The MSI is not Authenticode-signed; updates use a separate detached signature. Windows may show
 a warning on first use.
 
 Enable *Settings → General → Start with Windows* to launch Smooth PRM when you sign in.
@@ -190,7 +204,7 @@ The script restores the WiX SDK, builds the release binary, checks its version a
 To try the installed program beside the Windows taskbar, run the following in PowerShell.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Smooth Pro\smooth.exe" --try
+& "$env:LOCALAPPDATA\Programs\Smooth PRM\smooth.exe" --try
 ```
 
 On Windows 10, try this before starting Smooth PRM normally. The Taskbar uses Segoe UI and Segoe MDL2 Assets when newer fonts are missing. If Windows cannot enable Live glass on a display, Smooth PRM uses Wallpaper on that display. With Windows transparency turned off, it uses Solid unless you enable the wallpaper fallback in Appearance.
@@ -202,7 +216,7 @@ restores the Windows taskbar, and reopens after Windows Installer finishes. Rest
 
 For a manual upgrade, quit Smooth PRM and run the newer MSI. The updater uses the accompanying `.msi.sig` file automatically.
 Use *Settings → Apps → Installed apps → Smooth PRM* to remove it. Settings, to-dos and events live in
-`%LOCALAPPDATA%\Smooth PRM` and survive upgrades and removal. Existing installations continue using their previous data folder.
+`%LOCALAPPDATA%\Smooth PRM` and survive upgrades and removal.
 
 ## What it costs
 

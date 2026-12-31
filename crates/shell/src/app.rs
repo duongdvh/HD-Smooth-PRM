@@ -42,6 +42,8 @@ pub enum Tick {
     TrayAlert,
     InputLanguage,
     Second,
+    LyricsFetch,
+    LyricLine,
     Stats,
     /// Something the pill shows has run out.
     Pill,
@@ -222,6 +224,9 @@ pub struct App {
     visible: bool,
     listening: bool,
     devices_active: bool,
+    desk_watch: Option<os::desks::Watch>,
+    desk_epoch: u64,
+    pub desk_wheel: i32,
     used: (String, i64),
     /// The last notification shown, and when.
     said: (String, Instant),
@@ -340,6 +345,9 @@ impl App {
             visible: true,
             listening: false,
             devices_active: false,
+            desk_watch: None,
+            desk_epoch: 0,
+            desk_wheel: 0,
             used: (String::new(), util::now()),
             said: (String::new(), Instant::now()),
             failed: 0,
@@ -459,6 +467,12 @@ impl App {
 
     /// Repaint what changed and find out when something happens next.
     fn settle(&mut self) -> Option<Instant> {
+        if self.st.lyrics.sync(self.st.lyrics_key()) {
+            self.cancel(Tick::LyricsFetch);
+            self.cancel(Tick::LyricLine);
+            self.st.home_page = if self.st.tab == Tab::Lyrics { 0 } else { self.st.home_page };
+            self.dirty |= topic::MEDIA;
+        }
         if self.dirty != 0 {
             self.aside();
             let dirty = std::mem::take(&mut self.dirty);
@@ -524,6 +538,19 @@ impl App {
     /// Start and stop whatever costs something, depending on what is on show.
     fn demand(&mut self) {
         let bar = self.visible && !self.game && self.screens.iter().any(|s| s.side == Side::Here);
+        let desks = !self.game
+            && self.visible
+            && (bar && self.screens.iter().any(|s| s.side == Side::Here && self.st.shows_on(s.m.id, Island::Desktops)) || self.panel() == Some(&What::Widget(Island::Desktops)));
+        if desks && self.desk_watch.is_none() {
+            self.desk_epoch = self.desk_epoch.wrapping_add(1);
+            let epoch = self.desk_epoch;
+            let link = self.link.clone();
+            self.desk_watch = os::desks::watch(std::sync::Arc::new(move |d| link.send(Msg::Desks(epoch, d))));
+        } else if !desks && self.desk_watch.take().is_some() {
+            self.desk_epoch = self.desk_epoch.wrapping_add(1);
+            self.st.desks = None;
+            self.desk_wheel = 0;
+        }
         let show_devices = !self.game
             && (matches!(self.panel(), Some(What::Quick(Quick::Bluetooth) | What::Settings(Page::SystemTray)))
                 || bar && (self.st.cfg.tray.bluetooth || self.screens.iter().any(|s| s.side == Side::Here && self.st.shows_on(s.m.id, Island::Bluetooth))));
@@ -577,6 +604,7 @@ impl App {
         } else {
             self.cancel(Tick::TrayClock);
         }
+        self.lyrics_demand();
         // The second hand: a running timer, or a song that is being looked at.
         let home = self.shown.panel.as_ref().is_some_and(|p| p.what == What::Home);
         let playing = self.st.track.as_ref().is_some_and(|t| t.playing);
@@ -605,6 +633,33 @@ impl App {
                 audio::stop_listening();
                 for s in &self.screens {
                     s.levels(&[0.0; 5], Duration::from_millis(250));
+                }
+            }
+        }
+    }
+
+    fn lyrics_visible(&self) -> bool {
+        self.visible
+            && !self.game
+            && self.st.lyrics_enabled()
+            && self.st.track.as_ref().is_some_and(|t| t.playing)
+            && (self.panel() == Some(&What::Home) && self.st.cfg.home.media
+                || self.st.cfg.bar.home_tile.player && self.screens.iter().any(|s| s.side == Side::Here && self.st.shows_on(s.m.id, Island::Pill)))
+    }
+    fn lyrics_demand(&mut self) {
+        let visible = self.lyrics_visible();
+        if visible && !self.run.hands_off && self.st.lyrics.ready() {
+            self.after(Tick::LyricsFetch, 1200);
+        } else {
+            self.cancel(Tick::LyricsFetch);
+        }
+        self.cancel(Tick::LyricLine);
+        let read = self.panel() == Some(&What::Home) && self.st.tab == Tab::Lyrics;
+        if visible && (read || self.st.pill() == Pill::Media) {
+            if let (Some(song), Some(track)) = (self.st.lyric_song().filter(|s| s.synced), self.st.track.as_ref()) {
+                let now = track.now();
+                if let Some(line) = song.lines.iter().find(|l| l.at > now && l.at <= track.duration) {
+                    self.after(Tick::LyricLine, ((line.at - now) * 1000.0).ceil() as u64 + 5);
                 }
             }
         }
@@ -644,6 +699,17 @@ impl App {
                 self.check_lunar_reminders(util::now());
                 self.after(Tick::Minute, (60 - self.st.now.rem_euclid(60)) as u64 * 1000 + 20);
             }
+            Tick::LyricsFetch => {
+                if self.st.lyrics.sync(self.st.lyrics_key()) {
+                    self.dirty |= topic::MEDIA;
+                } else if self.lyrics_visible() && !self.run.hands_off {
+                    if let Some((generation, url, duration)) = self.st.lyrics.begin() {
+                        jobs::lyrics(&self.link, generation, url, duration);
+                        self.dirty |= topic::MEDIA;
+                    }
+                }
+            }
+            Tick::LyricLine => self.dirty |= topic::MEDIA,
             Tick::Second => {
                 if self.st.timer.as_ref().is_some_and(|t| t.paused.is_none() && t.left().is_zero()) {
                     self.timer_done();
@@ -916,7 +982,7 @@ impl App {
             Ev::Shortcut(key) => self.shortcut(key),
             Ev::Call(Call::Show) => self.open(What::Settings(Page::General), None, None),
             Ev::ClaudeChanged => self.after(Tick::Claude, 150),
-            Ev::Drop(h, files, text) => self.dropped(h, files, text),
+            Ev::Drop(h, at, files, text) => self.dropped(h, at, files, text),
             Ev::Drag(h, at) => self.dragged(h, at),
             Ev::Ask(h, n, a) => self.asked(h, n, a),
             e => self.input(e),
@@ -1042,6 +1108,12 @@ impl App {
         match m {
             Msg::Key(k) => self.key(k),
             Msg::Workspace(answer) => self.workspace_answer(answer),
+            Msg::Desks(epoch, desks) => {
+                if epoch == self.desk_epoch && self.desk_watch.is_some() && st.desks != desks {
+                    st.desks = desks;
+                    self.dirty |= topic::DESKS;
+                }
+            }
             Msg::Players(players) => {
                 st.players = players;
                 self.dirty |= topic::PLAYERS;
@@ -1058,6 +1130,10 @@ impl App {
                     None => st.cover = None,
                 }
                 st.track = t;
+                self.dirty |= topic::MEDIA;
+            }
+            Msg::Lyrics(generation, song) => {
+                st.lyrics.finish(generation, song);
                 self.dirty |= topic::MEDIA;
             }
             Msg::Levels(v) => {
@@ -1133,6 +1209,16 @@ impl App {
                 }
             }
             Msg::Copied(c) => self.copied(c),
+            Msg::FileTools(id, report) => {
+                self.st.file_tools_busy = false;
+                let status = format!("{}: {} · {}: {} · {}: {}", tr("Files created"), report.created.len(), tr("Not smaller"), report.skipped, tr("Files failed"), report.failed);
+                if !report.created.is_empty() {
+                    self.keep(smooth_core::stash::StashKind::Files(report.created));
+                }
+                self.st.file_tools_report = Some((id, status.clone()));
+                self.say(tr("Image tools"), &status);
+                self.dirty |= topic::VIEW | topic::LISTS;
+            }
             Msg::ReadImage(sequence, result) => {
                 self.st.reading_image = false;
                 self.dirty |= topic::LISTS | topic::VIEW;

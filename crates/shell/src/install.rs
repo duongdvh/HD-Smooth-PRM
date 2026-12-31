@@ -20,11 +20,10 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 
 type Done = windows::core::Result<()>;
 
-const RUN_NAME: &str = "Smooth Pro"; // Keep Windows startup registration and its user-selected state.
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 /// Task Manager's switch for it.
 const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-const REMOVE: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Smooth Pro";
+const REMOVE: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Smooth PRM";
 
 fn exe() -> PathBuf {
     std::env::current_exe().unwrap_or_default()
@@ -35,6 +34,10 @@ fn wrong(m: impl std::fmt::Display) -> Error {
 
 /// Check standalone launches before taking over Explorer. Recovery and MSI maintenance must still run.
 pub fn check_windows() -> Done {
+    // A separate install must not take over the Taskbar while the original shell is running.
+    if unsafe { FindWindowW(w!("SmoothShellHost"), windows::core::PCWSTR::null()) }.is_ok() {
+        return Err(wrong(tr("Close Smooth Pro before starting Smooth PRM.")));
+    }
     if util::WindowsVersion::current() == util::WindowsVersion::Unsupported {
         return Err(wrong(tr("Smooth PRM requires Windows 10 x64 version 1909 (build 18363) or later, or Windows 11 x64.")));
     }
@@ -42,7 +45,7 @@ pub fn check_windows() -> Done {
 }
 
 /// The MSI owns this shortcut's cleanup. It leaves the standalone edition's Run entry alone.
-const STARTUP_NAME: &str = "Smooth Pro.lnk";
+const STARTUP_NAME: &str = "Smooth PRM.lnk";
 pub const STARTUP: &str = "--startup";
 
 fn startup_link() -> windows::core::Result<PathBuf> {
@@ -53,7 +56,7 @@ fn startup_link() -> windows::core::Result<PathBuf> {
 const STARTUP_APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder";
 
 pub fn startup_disabled() -> bool {
-    let (key, name) = if cfg!(feature = "msi") { (STARTUP_APPROVED, STARTUP_NAME) } else { (APPROVED, RUN_NAME) };
+    let (key, name) = if cfg!(feature = "msi") { (STARTUP_APPROVED, STARTUP_NAME) } else { (APPROVED, APP) };
     util::reg_bytes(HKEY_CURRENT_USER, key, name).is_some_and(|b| b.first().is_some_and(|b| b & 1 != 0))
 }
 
@@ -128,7 +131,7 @@ pub fn autostart() -> bool {
     if cfg!(feature = "msi") {
         return !startup_disabled() && startup_link().is_ok_and(|p| matches!(startup_args(&p, &exe()).as_deref(), Some("" | STARTUP)));
     }
-    !startup_disabled() && util::reg_text(HKEY_CURRENT_USER, RUN, RUN_NAME).is_some()
+    !startup_disabled() && util::reg_text(HKEY_CURRENT_USER, RUN, APP).is_some()
 }
 pub fn set_autostart(on: bool) -> Done {
     if cfg!(feature = "msi") {
@@ -143,11 +146,11 @@ pub fn set_autostart(on: bool) -> Done {
         util::reg_delete(HKEY_CURRENT_USER, STARTUP_APPROVED, STARTUP_NAME);
         return Ok(());
     }
-    util::reg_delete(HKEY_CURRENT_USER, APPROVED, RUN_NAME);
+    util::reg_delete(HKEY_CURRENT_USER, APPROVED, APP);
     if on {
-        util::reg_set_text(HKEY_CURRENT_USER, RUN, RUN_NAME, &format!("\"{}\"", exe().display()))
+        util::reg_set_text(HKEY_CURRENT_USER, RUN, APP, &format!("\"{}\"", exe().display()))
     } else {
-        util::reg_delete(HKEY_CURRENT_USER, RUN, RUN_NAME);
+        util::reg_delete(HKEY_CURRENT_USER, RUN, APP);
         Ok(())
     }
 }
@@ -156,7 +159,7 @@ fn folder(var: &str, rest: &str) -> PathBuf {
     PathBuf::from(std::env::var_os(var).unwrap_or_default()).join(rest)
 }
 pub(crate) fn home() -> PathBuf {
-    folder("LOCALAPPDATA", r"Programs\Smooth Pro")
+    folder("LOCALAPPDATA", r"Programs\Smooth PRM")
 }
 fn shortcut() -> PathBuf {
     folder("APPDATA", r"Microsoft\Windows\Start Menu\Programs\Smooth PRM.lnk")
@@ -194,10 +197,6 @@ pub fn install() -> Done {
     }
     let path = to.to_string_lossy();
     apps::write_link(&shortcut(), &path, "", tr("A desktop shell for Windows 10 and 11"))?;
-    let old_link = shortcut().with_file_name("Smooth Pro.lnk");
-    if startup_target(&old_link, &to).is_some() {
-        let _ = std::fs::remove_file(old_link);
-    }
     let size = to.metadata().map(|m| m.len() / 1024).unwrap_or(0) as u32;
     for (k, v) in [
         ("DisplayName", APP),
@@ -214,8 +213,8 @@ pub fn install() -> Done {
     }
     if from != to {
         // From now on Windows starts the installed copy, not the downloaded one.
-        if util::reg_text(HKEY_CURRENT_USER, RUN, RUN_NAME).is_some() {
-            util::reg_set_text(HKEY_CURRENT_USER, RUN, RUN_NAME, &format!("\"{path}\""))?;
+        if util::reg_text(HKEY_CURRENT_USER, RUN, APP).is_some() {
+            util::reg_set_text(HKEY_CURRENT_USER, RUN, APP, &format!("\"{path}\""))?;
         }
         Command::new(&to).spawn().map_err(wrong)?;
     }

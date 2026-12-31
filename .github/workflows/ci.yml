@@ -45,10 +45,22 @@ jobs:
       - name: Build Windows Installer package
         shell: pwsh
         run: .\build-msi.ps1
+      # Only the trusted first-release PR uses the private key before merge.
+      - name: Sign and verify first-release candidate
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'release/smooth-prm-1.0.0'
+        shell: pwsh
+        env:
+          SMOOTH_PRM_UPDATE_SIGNING_KEY: ${{ secrets.SMOOTH_PRM_UPDATE_SIGNING_KEY }}
+        run: |
+          .\installer\sign-update.ps1 -Version 1.0.0
+          & .\target\release\smooth.exe --verify-update out\Smooth-PRM-1.0.0-x64.msi | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw 'Update signature verification failed.' }
       - uses: actions/upload-artifact@v4
         with:
           name: smooth-prm-x64-msi
-          path: out/Smooth-PRM-*-x64.msi
+          path: |
+            out/Smooth-PRM-*-x64.msi
+            out/Smooth-PRM-*-x64.msi.sig
           if-no-files-found: error
       - name: Check upgrade from the pre-rename installer
         uses: actions/checkout@v4

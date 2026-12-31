@@ -86,6 +86,7 @@ pub enum Menu {
     Tools,
     Power,
     Stash(u64),
+    FileTools(u64),
     /// A program that may have nothing but its icon in the notification area.
     Tray(Option<u32>, String),
 }
@@ -138,6 +139,7 @@ pub enum Tab {
     Stash,
     Todo,
     Notes,
+    Lyrics,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -256,6 +258,7 @@ pub enum Act {
     Paste(u64),
     StashCopy(u64),
     CopyText(u64, smooth_core::stash::TextTool),
+    FileTools(u64, smooth_core::file_tools::Operation),
     ReadImage(u64),
     ShowQr(u64),
     VietQr(crate::vietqr::Command),
@@ -297,6 +300,7 @@ pub enum Act {
     Keyboard(os::keyboard::Profile),
     TouchKeyboard,
     Desktop,
+    DeskStep(i32),
     WindowsNotifications,
     Tray(usize),
     TrayMenu(usize),
@@ -523,7 +527,9 @@ pub struct State {
     pub icons: RefCell<HashMap<String, Option<Rc<Bitmap>>>>,
     pub wanted: RefCell<HashSet<String>>,
 
+    pub desks: Option<smooth_core::desks::Desks>,
     pub track: Option<os::media::Track>,
+    pub lyrics: smooth_core::lyrics::Lookup,
     pub players: Vec<os::media::Player>,
     pub cover: Option<(Arc<Pixels>, Rc<Bitmap>, Option<Color>)>,
     pub levels: [f32; os::audio::BANDS],
@@ -600,6 +606,8 @@ pub struct State {
     pub qr: Option<(u64, smooth_core::qr::Code)>,
     pub vietqr: crate::vietqr::Panel,
     pub reading_image: bool,
+    pub file_tools_busy: bool,
+    pub file_tools_report: Option<(u64, String)>,
     pub sort: Sort,
     /// Which of them, in search, in that list and in the switcher.
     pub selected: usize,
@@ -650,7 +658,9 @@ impl State {
             shortcuts: vec![],
             icons: Default::default(),
             wanted: Default::default(),
+            desks: None,
             track: None,
+            lyrics: Default::default(),
             players: vec![],
             cover: None,
             levels: Default::default(),
@@ -716,6 +726,8 @@ impl State {
             qr: None,
             vietqr: Default::default(),
             reading_image: false,
+            file_tools_busy: false,
+            file_tools_report: None,
             sort: Sort::All,
             selected: 0,
             screen_day: 0,
@@ -1067,6 +1079,25 @@ impl State {
             self.presentation_shortcut.clone().unwrap_or_else(|| tr("Presentation mode").into())
         }
     }
+    pub fn lyrics_enabled(&self) -> bool {
+        self.cfg.home.lyrics && !self.cfg.context.presentation
+    }
+    pub fn lyrics_key(&self) -> Option<(String, f64)> {
+        let t = self.track.as_ref().filter(|_| self.lyrics_enabled())?;
+        Some((smooth_core::lyrics::address(&t.title, &t.artist, t.duration)?, t.duration))
+    }
+    pub fn lyric_song(&self) -> Option<&smooth_core::lyrics::Song> {
+        self.lyrics_enabled().then_some(self.lyrics.song.as_ref()).flatten()
+    }
+    pub fn lyric_line(&self) -> Option<usize> {
+        let song = self.lyric_song().filter(|s| s.synced)?;
+        smooth_core::lyrics::line_at(&song.lines, self.track.as_ref()?.now())
+    }
+    pub fn current_lyric(&self) -> Option<&str> {
+        self.track.as_ref().filter(|t| t.playing)?;
+        let i = self.lyric_line()?;
+        self.lyric_song()?.lines.get(i).map(|l| l.text.as_str()).filter(|l| !l.is_empty())
+    }
     pub fn pill(&self) -> Pill {
         if self.cfg.context.presentation && self.presentation_session {
             return Pill::Presentation;
@@ -1078,7 +1109,7 @@ impl State {
             Pill::Timer
         } else if self.cfg.context.presentation {
             Pill::Idle
-        } else if tile.player && !self.cfg.bar.shows(Island::Media) && self.track.as_ref().is_some_and(|t| t.playing) {
+        } else if tile.player && (!self.cfg.bar.shows(Island::Media) || self.lyric_song().is_some_and(|s| s.synced)) && self.track.as_ref().is_some_and(|t| t.playing) {
             Pill::Media
         } else if let Some(i) = self.next_event().filter(|_| tile.events) {
             Pill::Next(i)

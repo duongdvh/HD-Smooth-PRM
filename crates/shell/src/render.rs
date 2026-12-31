@@ -6,7 +6,7 @@ use crate::{layout, views};
 use smooth_compose::{Bitmap, Gfx, Painter};
 use smooth_core::agents::{Agent, Phase};
 use smooth_core::color::{rgb, Color, Palette};
-use smooth_core::config::{Agents, Alignment, AvatarShape, Config, Detail, Island, Lang, LimitLayout, OpenAiStyle};
+use smooth_core::config::{Agents, Alignment, AvatarShape, Config, Detail, HomeMode, Island, Lang, LimitLayout, OpenAiStyle};
 use smooth_core::date::Date;
 use smooth_core::edit::TextBox;
 use smooth_core::feeds::{Sky, Town, Weather};
@@ -227,7 +227,50 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
             }
             What::VietQr
         }
+        "desktops" | "desktops-unavailable" | "desktops-panel" | "settings-desktops" => {
+            st.cfg.bar.toggle_widget(Island::Desktops);
+            if name != "desktops-unavailable" {
+                st.desks = smooth_core::desks::Desks::read(&[[1; 16], [2; 16], [3; 16]].concat(), &[2; 16]);
+            }
+            match name {
+                "desktops-panel" => What::Widget(Island::Desktops),
+                "settings-desktops" => {
+                    st.editor.widget = Some(Island::Desktops);
+                    What::Settings(Page::Widgets)
+                }
+                _ => What::Island(Island::Desktops),
+            }
+        }
         "home" => What::Home,
+        "home-lyrics" | "pill-lyrics" | "home-lyrics-hidden" => {
+            st.cfg.home.lyrics = true;
+            st.cfg.home.media = true;
+            st.cfg.bar.home_tile.player = true;
+            st.cfg.bar.home_tile.select(HomeMode::Greeting);
+            st.code = None;
+            st.timer = None;
+            st.toast = None;
+            st.tab = Tab::Lyrics;
+            let t = st.track.as_mut()?;
+            t.title = "Sample track 07".into();
+            t.artist = "Demo performer".into();
+            t.position = 12.0;
+            t.at = Instant::now();
+            let key = st.lyrics_key();
+            st.lyrics.sync(key);
+            let (generation, _, duration) = st.lyrics.begin()?;
+            let lines =
+                smooth_core::lyrics::parse("[00:01] A silver paper kite\n[00:10] A violet window glows\n[00:20] A quiet river bends\n[00:32] A lantern waits for dawn\n[00:44] Another sample line");
+            st.lyrics.finish(generation, Some(smooth_core::lyrics::Song { duration, lines: lines.into(), synced: true }));
+            if name == "home-lyrics-hidden" {
+                st.cfg.context.presentation = true;
+            }
+            if name == "pill-lyrics" {
+                What::Island(Island::Pill)
+            } else {
+                What::Home
+            }
+        }
         "month" => {
             st.month = true;
             st.tab = Tab::Todo;
@@ -266,6 +309,14 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
                 })
                 .collect();
             What::Settings(Page::Look)
+        }
+        "menu-file-tools" | "menu-file-tools-done" => {
+            st.stash.push(StashKind::Files(vec!["C:\\Example\\one.png".into(), "C:\\Example\\two.jpg".into()]), st.now, None);
+            let id = st.stash.items[0].id;
+            if name == "menu-file-tools-done" {
+                st.file_tools_report = Some((id, format!("{}: 2 · {}: 0 · {}: 0", tr("Files created"), tr("Not smaller"), tr("Files failed"))));
+            }
+            What::Menu(Menu::FileTools(id))
         }
         "start" => What::Start,
         "start-folders" | "start-folder" | "start-rename" | "start-group" | "start-insert" | "menu-start-folder" | "menu-start-move" => {

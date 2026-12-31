@@ -19,8 +19,8 @@ use windows::Win32::Storage::FileSystem::FILE_SHARE_READ;
 use windows::Win32::System::Registry::HKEY_CURRENT_USER;
 use windows::Win32::System::Threading::{CREATE_NEW_PROCESS_GROUP, DETACHED_PROCESS};
 
-const PUBLIC_KEY: &[u8; 72] = include_bytes!("../../../../installer/update-public-key.bin");
-const HELPER: &str = "SmoothPRM.Update.exe";
+const PUBLIC_KEY: &[u8; 72] = include_bytes!("../../../../installer/prm-update-public-key.bin");
+const HELPER: &str = "SmoothPrm.Update.exe";
 
 fn folder() -> PathBuf {
     util::data_dir().join("updates")
@@ -34,7 +34,7 @@ fn registered() -> bool {
     std::env::var_os("SMOOTH_HOME").is_none()
         && std::env::var_os("SMOOTH_TEST").is_none()
         && installed().is_absolute()
-        && util::reg_text(HKEY_CURRENT_USER, r"Software\Smooth Pro", "Version").as_deref() == Some(env!("CARGO_PKG_VERSION"))
+        && util::reg_text(HKEY_CURRENT_USER, r"Software\Smooth PRM", "Version").as_deref() == Some(env!("CARGO_PKG_VERSION"))
 }
 
 pub fn can_install() -> bool {
@@ -54,7 +54,7 @@ pub(super) fn latest(json: &str) -> Answer {
 }
 
 fn signed(version: Version, size: u64, digest: &str, signature: &[u8]) -> bool {
-    digest.len() == 64 && util::verify_p256(PUBLIC_KEY, version.manifest(size, digest).as_bytes(), signature)
+    PUBLIC_KEY.starts_with(b"ECS1") && digest.len() == 64 && util::verify_p256(PUBLIC_KEY, version.manifest(size, digest).as_bytes(), signature)
 }
 
 fn lock(path: &Path) -> io::Result<File> {

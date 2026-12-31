@@ -94,7 +94,7 @@ pub fn finish(time: Duration) -> bool {
 
 /// Kept on a taskbar that was made clear, so whoever puts it back knows, also another process. The value says what
 /// it was like.
-const CLEAR: PCWSTR = w!("Smooth Pro.Clear");
+const CLEAR: PCWSTR = w!("Smooth PRM.Clear");
 const WAS_PLAIN: isize = 1;
 // Nonzero values from here on store the original alpha, including 0, for the guard process.
 const WAS_LAYERED: isize = 2;

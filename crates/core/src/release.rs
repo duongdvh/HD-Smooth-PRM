@@ -30,7 +30,7 @@ impl Version {
     }
     /// Matched byte-for-byte by installer/sign-update.ps1, including the final LF.
     pub fn manifest(self, size: u64, digest: &str) -> String {
-        format!("Smooth PRM update v1\n{REPO}\nv{self}\n{}\n{size}\n{digest}\n", self.installer())
+        format!("Smooth PRM update v1\n{REPO}\nsmooth-prm-v{self}\n{}\n{size}\n{digest}\n", self.installer())
     }
 }
 impl fmt::Display for Version {
@@ -95,7 +95,7 @@ pub fn read_msi(json: &str, own: Version, lang: Lang) -> Result<Option<Release>,
         return Ok(None);
     }
     let tag = data["tag_name"].as_str().ok_or(InvalidRelease)?;
-    let version = Version::parse(tag).filter(|v| tag == format!("v{v}")).ok_or(InvalidRelease)?;
+    let version = tag.strip_prefix("smooth-prm-v").and_then(Version::parse).filter(|v| tag == format!("smooth-prm-v{v}")).ok_or(InvalidRelease)?;
     if version < own {
         return Ok(None);
     }
@@ -292,16 +292,21 @@ mod tests {
 
     fn msi() -> Value {
         let file = TARGET.installer();
-        let url = format!("https://github.com/{REPO}/releases/download/v{TARGET}/{file}");
+        let url = format!("https://github.com/{REPO}/releases/download/smooth-prm-v{TARGET}/{file}");
         serde_json::json!({
-            "tag_name": "v1.1.1", "draft": false, "prerelease": false,
-            "html_url": format!("https://github.com/{REPO}/releases/tag/v{TARGET}"),
+            "tag_name": "smooth-prm-v1.1.1", "draft": false, "prerelease": false,
+            "html_url": format!("https://github.com/{REPO}/releases/tag/smooth-prm-v{TARGET}"),
             "assets": [
                 {"name": file, "state": "uploaded", "size": 8100000, "digest": format!("sha256:{}", "AB".repeat(32)), "browser_download_url": url},
                 {"name": format!("{file}.sig"), "state": "uploaded", "size": 64, "browser_download_url": format!("{url}.sig")}
             ],
             "body": "### English\n\n- Updated.\n### Tiếng Việt\n\n- Đã **cập nhật**.\n### Credits\nCredits here."
         })
+    }
+
+    #[test]
+    fn prm_manifest_is_product_specific() {
+        assert_eq!(Version(1, 0, 0).manifest(42, "digest"), "Smooth PRM update v1\nduongdvh/HD-Smooth-PRM\nsmooth-prm-v1.0.0\nSmooth-PRM-1.0.0-x64.msi\n42\ndigest\n");
     }
 
     #[test]
@@ -326,9 +331,10 @@ mod tests {
     #[test]
     fn rejects_ambiguous_or_foreign_installers_and_signatures() {
         for (pointer, value) in [
-            ("/tag_name", "vv1.1.1".into()),
-            ("/tag_name", "v1.01.1".into()),
-            ("/tag_name", "v1.1.1-rc1".into()),
+            ("/tag_name", "v1.1.1".into()),
+            ("/tag_name", "smooth-prm-vv1.1.1".into()),
+            ("/tag_name", "smooth-prm-v1.01.1".into()),
+            ("/tag_name", "smooth-prm-v1.1.1-rc1".into()),
             ("/html_url", "https://github.com/fursonek/smooth/releases/tag/v1.1.1".into()),
             ("/assets/0/size", 0.into()),
             ("/assets/0/size", (LARGEST + 1).into()),

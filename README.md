@@ -24,6 +24,7 @@ Xem [PROJECT_UPDATES.md](PROJECT_UPDATES.md) để theo dõi các thay đổi ch
 ## Tính năng chính
 
 - **Taskbar tùy chỉnh** có các ô hiển thị ứng dụng, ngày và thời tiết, CPU, GPU, RAM, ổ đĩa, mạng, giới hạn AI, hoạt động GitHub và thời gian sử dụng. Bạn có thể kéo để đổi thứ tự, chỉnh vị trí, tự động ẩn hoặc chỉ hiển thị trên màn hình chính.
+- **Desktop ảo**: vào *Cài đặt → Widget → Desktop ảo → Hiện trên Taskbar* để bật ô số desktop hiện tại/tổng số. Bấm mũi tên hoặc lăn chuột trên ô để chuyển liền kề; bấm số ở giữa để mở điều khiển khi thanh bị thu gọn. Win+Tab vẫn do Windows quản lý. Khi Explorer không cung cấp dữ liệu, ô hiện dấu gạch ngang và không chuyển desktop.
 - **Home và vùng thông báo giữa Taskbar** hiển thị nhạc, bộ hẹn giờ, chế độ tập trung, lịch, việc cần làm, thông báo và nội dung bạn vừa sao chép.
 - **Chế độ trình chiếu**: bấm chuột phải trên pill và chọn *Chế độ trình chiếu* (hoặc Cài đặt → Chung). Sau 3 giây, pill hiện tổ hợp Ctrl, Alt hoặc Win gần nhất trong 2 giây. Bấm pill để dừng; không lưu lịch sử phím và không tự quay màn hình. AltGr, phím gõ thường, phím lặp và phím mô phỏng bị bỏ qua.
 - **Lịch sử clipboard** mở bằng <kbd>Win</kbd>+<kbd>V</kbd>, hỗ trợ văn bản, liên kết, ảnh và tệp. Có thể tìm kiếm, ghim mục thường dùng, xem mã QR của liên kết và nhận dạng chữ trong ảnh qua Windows OCR.
@@ -39,9 +40,19 @@ Nhấp chuột phải vào **pill** (ô Home giữa thanh tác vụ) → **Nhậ
 
 Bấm **Tạo VietQR** để người chuyển quét mã. Nếu để trống số tiền, người chuyển tự nhập. Ứng dụng tạo mã ngoại tuyến, không tra cứu chủ tài khoản hay xác nhận giao dịch. Hãy đối chiếu tên người nhận và số tiền trong ứng dụng ngân hàng trước khi chuyển.
 
+### Xử lý ảnh bằng pill
+
+Kéo thả từ 1–20 tệp ảnh vào pill giữa thanh tác vụ, rồi chọn **Nén thành JPEG (75%)**, thu nhỏ cạnh dài xuống **1280/1920 px (PNG)** hoặc **Gộp ảnh thành PDF** (mỗi ảnh một trang A4 theo thứ tự thả). Chọn **Chỉ giữ trong khay tạm** để không xử lý. Nhóm ảnh gốc vẫn được cất như trước; nhấp chuột phải vào nhóm ảnh trong Win+V để mở lại Công cụ ảnh. Nhóm lẫn tệp không phải ảnh vẫn chỉ vào khay tạm.
+
+Kết quả được lưu vào thư mục mới `Smooth output` (hoặc tên có số) cạnh ảnh đầu tiên, đồng thời xuất hiện trong khay tạm. Không ghi đè ảnh gốc hay kết quả trước. Xử lý ngoại tuyến với codec ảnh WIC có sẵn trên Windows (HEIC/AVIF cần codec tương ứng); ảnh tối đa 40 megapixel và 128 MiB/tệp. Nén bỏ qua ảnh nếu JPEG không nhỏ hơn bản gốc; PNG giữ độ trong suốt và không phóng lớn. JPEG/PDF dùng nền trắng, chỉ lấy khung hình đầu tiên và không giữ metadata. PDF giới hạn cạnh dài 2400 px/ảnh, dừng cả thao tác nếu có ảnh lỗi.
+
+### Lời bài hát (LRCLIB)
+
+Mặc định tắt. Vào **Cài đặt → Home → Lời bài hát** để bật (tùy chọn gửi tên bài và ca sĩ đến `lrclib.net`). Khi đang phát bản thu có lời đồng bộ, pill ở chế độ hoạt động hiển thị dòng hiện tại; mở Home → Lời bài hát để xem tất cả các dòng, cuộn hoặc chuyển trang. Nếu nguồn chỉ có lời thường, chúng hiện trong Home, không chạy từng dòng trên pill. Chế độ trình chiếu ẩn lời và ngừng yêu cầu mới; lời không được ghi xuống đĩa. Tính năng dựa trên [Smooth v0.7.1 của fursonek](https://github.com/fursonek/smooth/tree/v0.7.1) (GPL-3.0).
+
 ## Cài đặt và dùng thử
 
-Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Xem các bản phát hành Smooth PRM](https://github.com/duongdvh/HD-Smooth-PRM/releases). Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.
+Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Trang phát hành Smooth PRM](https://github.com/duongdvh/HD-Smooth-PRM/releases). Chỉ tải khi có tài sản MSI tại trang phát hành. Smooth PRM là sản phẩm độc lập, không nâng cấp đè Smooth Pro; hãy thoát Smooth Pro trước khi dùng. Bộ cài chưa có chữ ký Authenticode; chữ ký cập nhật được xác minh riêng bằng tệp `.msi.sig`. Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.
 
 Nếu muốn tự biên dịch, cần Rust với bộ công cụ MSVC x64, Visual Studio C++ Build Tools và .NET 10 SDK. Tại thư mục dự án, chạy `.\build-msi.ps1` trong PowerShell để tạo bộ cài trong thư mục `out`.
 

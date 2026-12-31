@@ -1,29 +1,36 @@
 name: release
 on:
+  workflow_dispatch:
   push:
-    tags: ["v*"]
+    tags: ["smooth-prm-v*"]
 
 permissions:
   contents: write
 
+concurrency:
+  group: smooth-prm-release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: windows-latest
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     defaults:
       run:
         shell: bash
-    env:
-      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: The tag, the program and the changelog agree
         run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          v="${TAG#v}"
-          grep -qx "version = \"$v\"" Cargo.toml
-          awk -v v="$v" '/^## /{on = ($2 == v)} on && !/^## /' CHANGELOG.md > notes.md
+          v=$(sed -n 's/^version = "\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)"$/\1/p' Cargo.toml)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="smooth-prm-v$v"
+          if [[ "${{ github.event_name }}" == push ]]; then [[ "$GITHUB_REF_NAME" == "$tag" ]]; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          awk -v v="$v" '/^## / {if (on) exit; on = ($2 == v); next} on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md
       - run: rustup update stable --no-self-update && rustup default stable
       - run: cargo test --workspace --locked --features smooth-shell/msi
@@ -36,17 +43,37 @@ jobs:
       - name: Sign the MSI update
         shell: pwsh
         env:
-          SMOOTH_UPDATE_SIGNING_KEY: ${{ secrets.SMOOTH_UPDATE_SIGNING_KEY }}
-        run: .\installer\sign-update.ps1 -Version $env:TAG.Substring(1)
+          SMOOTH_PRM_UPDATE_SIGNING_KEY: ${{ secrets.SMOOTH_PRM_UPDATE_SIGNING_KEY }}
+        run: .\installer\sign-update.ps1 -Version $env:VERSION
       - name: Verify with the updater in this build
         shell: pwsh
         run: |
-          $package = "out\Smooth-PRM-$($env:TAG.Substring(1))-x64.msi"
+          $package = "out\Smooth-PRM-$env:VERSION-x64.msi"
           & .\target\release\smooth.exe --verify-update $package | Out-Host
           if ($LASTEXITCODE -ne 0) { throw 'Update signature verification failed.' }
+      - name: Test installation and removal on the runner
+        shell: pwsh
+        run: |
+          $package = (Resolve-Path "out\Smooth-PRM-$env:VERSION-x64.msi").Path
+          $installed = Join-Path $env:LOCALAPPDATA 'Programs\Smooth PRM\smooth.exe'
+          $setup = Start-Process msiexec.exe -ArgumentList "/i `"$package`" /qn /norestart" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "MSI install failed: $($setup.ExitCode)" }
+          try {
+            $reported = & $installed --version | Out-String
+            if ($LASTEXITCODE -ne 0 -or $reported.Trim() -ne "Smooth PRM $env:VERSION") { throw 'Installed version mismatch.' }
+          } finally {
+            $remove = Start-Process msiexec.exe -ArgumentList "/x `"$package`" /qn /norestart" -Wait -PassThru
+            if ($remove.ExitCode -ne 0 -or (Test-Path -LiteralPath $installed)) { throw 'MSI removal failed.' }
+          }
       - name: Publish installer and detached signature
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          package="out/Smooth-PRM-${TAG#v}-x64.msi"
-          gh release create "$TAG" "$package" "$package.sig" --verify-tag --title "Smooth PRM ${TAG#v}" --notes-file notes.md
+          package="out/Smooth-PRM-$VERSION-x64.msi"
+          if [[ "${{ github.event_name }}" == push ]]; then
+            gh release create "$TAG" "$package" "$package.sig" --verify-tag --title "Smooth PRM $VERSION" --notes-file notes.md
+          else
+            # Do not reuse or move an existing tag. Create it only after successful signing.
+            if git ls-remote --exit-code origin "refs/tags/$TAG" >/dev/null; then exit 1; else [[ $? == 2 ]]; fi
+            gh release create "$TAG" "$package" "$package.sig" --target "$GITHUB_SHA" --title "Smooth PRM $VERSION" --notes-file notes.md
+          fi
