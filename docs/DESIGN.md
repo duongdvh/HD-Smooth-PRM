@@ -278,6 +278,7 @@ In `%LOCALAPPDATA%\Smooth` (or the folder in `SMOOTH_HOME`):
 |---|---|
 | `config.toml` | settings; a wrong value falls back alone, an unreadable file is kept as `config.broken.toml` |
 | `todos.json`, `events.json`, `stash.json`, `screen.json` | your data |
+| `vietqr.dat` | last recipient BIN and account only, sealed with current-user DPAPI. No plaintext fallback. Loaded on opening the VietQR panel, which is unavailable during presentations |
 | `stash` | the pictures that were copied |
 | `taskbar.txt` | there only while the taskbar is hidden |
 | `timer.json` | there only during an update: the timer that was running |

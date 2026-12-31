@@ -345,7 +345,7 @@ fn closer(ui: &mut Ui, i: &StashItem, a: Rect) {
     }
 }
 /// A QR code, dark on light in every look: some cameras want it that way.
-fn squares(ui: &Ui, q: &smooth_core::qr::Code, a: Rect) {
+pub(super) fn squares(ui: &Ui, q: &smooth_core::qr::Code, a: Rect) {
     use smooth_core::color::Color;
     // With the empty edge that belongs to it.
     // Snap the module size and origin to whole physical pixels on fractional-DPI monitors.

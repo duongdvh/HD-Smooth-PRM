@@ -58,3 +58,22 @@ Sao chép mục này và thay bằng dữ liệu có thể kiểm chứng khi c�
 - Lệnh và môi trường đã chạy, kết quả thực tế; phần nào chưa kiểm tra và lý do.
 - Liên kết PR/commit và giới hạn còn tồn tại nếu có.
 ```
+
+## 2026-12-31 — Phần 2 · Nhận tiền bằng VietQR
+
+### Điểm cập nhật chính
+
+Nhấp chuột phải vào pill → **Nhận tiền bằng VietQR** để chọn ngân hàng, nhập số tài khoản, số tiền và nội dung tùy chọn. Ứng dụng tạo mã chuyển khoản tại chỗ bằng bộ mã hóa QR và bộ vẽ Direct2D hiện có. Giao diện có tiếng Việt và tiếng Ba Lan. Phần xử lý trong `crates/core/src/qr/vietqr.rs` dùng định dạng QRIBFTTA theo [đặc tả NAPAS v1.5.2](https://www.kiemtrabank.com/documents/QR_Format_T%26C_v1.5.2_EN_102022.pdf) và danh sách ngoại tuyến gồm 44 ngân hàng từ [danh mục VietQR](https://api.vietqr.io/v2/banks).
+
+### Điều đáng chú ý
+
+- Chỉ lưu BIN và số tài khoản gần nhất vào `vietqr.dat` sau khi mã hóa bằng Windows DPAPI. Từ chối tệp văn bản thuần. Chọn **Xóa tài khoản đã lưu** để xóa bản lưu trên máy.
+- Khi đóng bảng, ứng dụng bỏ bản nháp và mã QR. Chế độ trình chiếu ẩn lệnh và đóng bảng. Khi hiển thị bình thường, mã QR chứa thông tin chuyển khoản mà người khác có thể quét.
+- Danh sách ngân hàng được đóng gói cùng ứng dụng. Số tài khoản tối đa 19 chữ số, số tiền nguyên dương tối đa 13 chữ số và nội dung tối đa 25 ký tự ASCII in được. Ứng dụng không tra cứu chủ tài khoản hoặc tình trạng thanh toán.
+
+### Kiểm tra
+
+- Windows GNU, Rust 1.101.0. `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` và `cargo build --locked -p smooth-shell` thành công. Bản thử có cảnh báo thiếu tài nguyên biểu tượng.
+- `cargo test --workspace --locked --no-fail-fast` trong thư mục tạm riêng có 401 bài đạt, 3 bài được đánh dấu bỏ qua. Sáu bài mới dùng dữ liệu giả để kiểm tra chuỗi, CRC, danh mục ngân hàng, đầu vào, giải mã ma trận, lưu và đọc lại bằng DPAPI, lỗi lưu và chặn tạo mã khi trình chiếu.
+- Đã dựng giao diện sáng/tối bằng `--render` cho tiếng Việt và tiếng Ba Lan. Bộ đọc độc lập jsQR đọc đúng chuỗi mẫu từ 7 ảnh mã, gồm các mức 100%, 125%, 150% và 200%. Cả 4 ảnh khi bật trình chiếu đều không có mã.
+- Chưa thử trên MSVC, chưa quét bằng ứng dụng ngân hàng hoặc chuyển tiền thật.

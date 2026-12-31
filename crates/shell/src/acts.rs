@@ -225,6 +225,7 @@ impl App {
                     link.send(jobs::Msg::ReadImage(sequence, text));
                 });
             }
+            Act::VietQr(command) => self.vietqr(command),
             Act::ShowQr(id) => {
                 if self.st.qr.as_ref().is_some_and(|(item, _)| *item == id) {
                     self.st.qr = None;
@@ -722,6 +723,10 @@ impl App {
                     self.timer(s, false);
                 }
             }
+            Field::Bank => self.set_field(Some(Field::Account)),
+            Field::Account => self.set_field(Some(Field::Amount)),
+            Field::Amount => self.set_field(Some(Field::TransferNote)),
+            Field::TransferNote => self.vietqr(crate::vietqr::Command::Generate),
             Field::WifiPassword => {
                 if let Some(ssid) = self.st.wifi_ask.take() {
                     let _ = self.to.net.send(net::Cmd::Connect(ssid, Some(self.st.draft(f).to_string())));

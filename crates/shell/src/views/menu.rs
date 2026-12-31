@@ -261,6 +261,10 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
                 v = vec![i(g::DOWNLOAD, tr("Update Smooth"), Act::Open(What::Update)), None];
             }
             if *m == Menu::Tile(Island::Pill) {
+                if !st.cfg.context.presentation {
+                    v.push(i(g::QR, tr("Receive with VietQR"), Act::Open(What::VietQr)));
+                    v.push(None);
+                }
                 v.push(i(g::HIDE, tr("Hide Home tile"), Act::Set(Rc::new(|c| c.bar.home_tile.toggle()))));
                 v.push(i(g::HOME, tr("Hide when idle"), Act::Set(Rc::new(|c| c.bar.home_tile.select(HomeMode::Activity)))));
             } else {

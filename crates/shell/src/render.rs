@@ -211,6 +211,22 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
                 What::Menu(Menu::Tile(Island::Disk))
             }
         }
+        "menu-pill" | "menu-pill-private" => {
+            st.cfg.context.presentation = name == "menu-pill-private";
+            What::Menu(Menu::Tile(Island::Pill))
+        }
+        "vietqr-empty" => What::VietQr,
+        "vietqr" | "vietqr-code" | "vietqr-hidden" => {
+            for (field, value) in [(Field::Bank, "VCB"), (Field::Account, "0001234567"), (Field::Amount, "150000"), (Field::TransferNote, "TEST QR 02")] {
+                st.drafts.insert(field, TextBox::new(value));
+            }
+            st.vietqr.saved = true;
+            if name != "vietqr" {
+                st.generate_vietqr(None).ok()?;
+                st.cfg.context.presentation = name == "vietqr-hidden";
+            }
+            What::VietQr
+        }
         "home" => What::Home,
         "month" => {
             st.month = true;

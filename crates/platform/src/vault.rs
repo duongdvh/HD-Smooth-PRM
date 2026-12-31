@@ -43,6 +43,15 @@ fn crypt(b: &[u8], seal: bool) -> Option<Vec<u8>> {
     }
 }
 
+/// New stores have no plaintext legacy format. Reject an unsealed replacement.
+pub fn read_sealed(path: &Path) -> Result<Vec<u8>> {
+    let bytes = std::fs::read(path)?;
+    if !bytes.starts_with(MARK) {
+        return Err(ErrorKind::InvalidData.into());
+    }
+    unseal(bytes)
+}
+
 pub fn read(path: impl AsRef<Path>) -> Result<Vec<u8>> {
     unseal(std::fs::read(path)?)
 }

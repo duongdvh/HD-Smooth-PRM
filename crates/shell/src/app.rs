@@ -1908,6 +1908,12 @@ impl App {
 
     /// Open a panel. `from`: what it belongs to; found out when not given.
     pub fn open(&mut self, what: What, monitor: Option<isize>, from: Option<Rect>) {
+        if what == What::VietQr && self.st.cfg.context.presentation {
+            return;
+        }
+        if self.panel() == Some(&What::VietQr) && what != What::VietQr {
+            self.st.clear_vietqr();
+        }
         if what != What::Update {
             self.st.update.defer_install();
         }
@@ -1983,6 +1989,10 @@ impl App {
     }
     /// Open by pointing: no keyboard, and it leaves with the pointer.
     pub fn open_soft(&mut self, what: What, monitor: isize, from: Rect) {
+        if self.panel() == Some(&What::VietQr) {
+            self.set_field(None);
+            self.st.clear_vietqr();
+        }
         self.shown.panel = Some(Panel { what, monitor, from });
         self.shown.tip = None;
         self.soft = true;
@@ -2005,6 +2015,7 @@ impl App {
                 }
             }
             What::Clips => self.open_clips(),
+            What::VietQr => self.open_vietqr(),
             What::Overflow => tray::refresh(),
             What::Keyboard => self.refresh_keyboard(true),
             What::Calendar | What::Home => {
@@ -2082,6 +2093,9 @@ impl App {
         self.shown.tip = None;
         let Some(p) = self.shown.panel.take() else { return };
         self.set_field(None);
+        if p.what == What::VietQr {
+            self.st.clear_vietqr();
+        }
         self.cancel_design();
         self.st.drafts.remove(&Field::FindSetting);
         self.st.editor.highlight = None;
@@ -2707,6 +2721,9 @@ impl App {
             self.after(Tick::Look, 0);
         }
         if was.context.presentation != now.context.presentation {
+            if now.context.presentation && self.panel() == Some(&What::VietQr) {
+                self.close(false);
+            }
             self.st.toast = None;
             self.st.code = None;
             self.st.shot = None;

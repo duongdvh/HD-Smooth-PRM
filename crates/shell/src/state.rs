@@ -29,6 +29,7 @@ pub enum What {
     Code,
     /// What was copied, to choose from.
     Clips,
+    VietQr,
     /// The screenshot that was just taken.
     Shot,
     /// A new version, and what is new in it.
@@ -150,6 +151,10 @@ pub enum Field {
     Agenda,
     Timer,
     WifiPassword,
+    Bank,
+    Account,
+    Amount,
+    TransferNote,
     Town,
     Github,
     Calendar,
@@ -247,6 +252,7 @@ pub enum Act {
     CopyText(u64, smooth_core::stash::TextTool),
     ReadImage(u64),
     ShowQr(u64),
+    VietQr(crate::vietqr::Command),
     StashPin(u64),
     StashDelete(u64),
     StashClear,
@@ -575,6 +581,7 @@ pub struct State {
     /// What the list of copied things shows, and which part of them.
     pub clips: Vec<u64>,
     pub qr: Option<(u64, smooth_core::qr::Code)>,
+    pub vietqr: crate::vietqr::Panel,
     pub reading_image: bool,
     pub sort: Sort,
     /// Which of them, in search, in that list and in the switcher.
@@ -684,6 +691,7 @@ impl State {
             results: vec![],
             clips: vec![],
             qr: None,
+            vietqr: Default::default(),
             reading_image: false,
             sort: Sort::All,
             selected: 0,

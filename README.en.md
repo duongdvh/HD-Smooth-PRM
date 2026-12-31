@@ -60,6 +60,10 @@ notification, a volume change, a microphone or camera in use, a login code to co
 - stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program;
 - to-do list, notifications, calendar. “Dentist at 3 pm tomorrow” is enough to add an event.
 
+**Receive with VietQR.** Right-click the pill and choose **Receive with VietQR**. Enter a bank short name, code (e.g. `VCB`) or BIN from the offline list and check the bank shown. Enter the account number (up to 19 digits, including any leading zeros). Optionally enter a positive whole VND amount of up to 13 digits and an unaccented note of up to 25 printable ASCII characters.
+
+Select **Create VietQR** for the sender to scan. Leave the amount blank to let the sender enter it. The app generates the code offline and cannot verify ownership or confirm payment. Check the recipient and amount in the banking app before sending money.
+
 Turn off *Settings → Notifications → Home popups* to keep Home steady when changing volume, receiving
 notifications or login codes, or taking screenshots. You can still open Home and adjust the volume.
 
@@ -218,6 +222,8 @@ Other network features depend on what you enable.
 | GitHub activity | your public contributions page, once you enter a user name |
 | Calendars | the HTTPS calendar addresses you add. Local `.ics` files are read on the PC |
 | AI plan limits | the `https://` addresses you add, plus Google quota checks through `agy` if you enable Antigravity |
+
+Creating a VietQR code saves only the latest bank BIN and account number in `vietqr.dat`, encrypted with Windows DPAPI for the current user. Closing the panel clears the amount and note. Choose **Forget account** to delete the saved details. Presentation mode hides the command and closes an open VietQR panel. Anyone who sees the QR code can read the transfer details.
 
 Login codes are found in local notifications. Clipboard history can be switched off and skips items marked private by password managers.
 Smooth Pro uses Windows DPAPI for the current Windows account to encrypt the history list and new clipboard pictures on disk.
