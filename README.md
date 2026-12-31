@@ -37,6 +37,13 @@ Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên 
 
 Nếu muốn tự biên dịch, cần Rust với bộ công cụ MSVC x64, Visual Studio C++ Build Tools và .NET 10 SDK. Tại thư mục dự án, chạy `.\build-msi.ps1` trong PowerShell để tạo bộ cài trong thư mục `out`.
 
+## Bối cảnh làm việc
+
+- Trong **Start**, chọn biểu tượng **Bối cảnh làm việc** ở hàng dưới hoặc tìm "Bối cảnh". Chọn **Lưu bối cảnh**, nhập tên (ví dụ `lưu bối cảnh Học tập` hoặc `save workspace Học tập`) rồi nhấn Enter.
+- Để khôi phục, gõ tên (ví dụ `Học tập`) trong Start và chọn **Mở**, hoặc **Mở và tập trung** để bật Focus theo thời lượng đang cài. Nếu đã có bộ hẹn giờ, app giữ nguyên. Lưu lại cùng tên có nhãn ghi đè; chọn **Xóa bối cảnh** để xóa cấu hình đã lưu.
+- Smooth ưu tiên cửa sổ đang mở, chỉ mở ứng dụng còn thiếu và xếp theo tỷ lệ vùng làm việc của từng màn hình. Khi màn hình không còn kết nối, dùng màn hình chính. Không đóng cửa sổ nào. Cửa sổ admin, fullscreen, treo, không mở được hoặc không nhận bố cục sẽ được bỏ qua/báo kết quả.
+- Bối cảnh lưu tối đa 24 tên và 64 cửa sổ mỗi tên. Dữ liệu tên ứng dụng, tiêu đề cửa sổ (để ghép đúng khi có nhiều cửa sổ), vị trí và màn hình được bảo vệ bằng DPAPI trên máy. Không lưu nội dung tài liệu, tab trình duyệt hoặc phiên đăng nhập. Ứng dụng đơn phiên có thể không mở thêm đủ cửa sổ.
+
 ## Quyền riêng tư và khôi phục Taskbar
 
 Ứng dụng không có telemetry và không yêu cầu tài khoản. Tính năng kiểm tra cập nhật, thời tiết, lịch trực tuyến và các nguồn giới hạn AI chỉ liên hệ dịch vụ tương ứng khi được bật hoặc cấu hình. Lịch sử clipboard được bảo vệ bằng Windows DPAPI cho tài khoản đang dùng.

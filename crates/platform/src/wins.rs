@@ -307,6 +307,64 @@ pub fn move_to(h: isize, l: &Landing) -> bool {
         true
     }
 }
+/// The same ownership and privilege checks are repeated immediately before moving.
+fn context_allowed(w: &Win) -> bool {
+    let h = hwnd(w.hwnd);
+    on_taskbar(h) && !hung(w.hwnd) && fullscreen(w.hwnd).is_none() && {
+        let owner = owner_of(h);
+        owner.pid == w.pid && owner.exe.eq_ignore_ascii_case(&w.exe) && owner.aumid.eq_ignore_ascii_case(&w.aumid) && w.pid != unsafe { GetCurrentProcessId() } && !elevated(w.pid) && !elevated(pid(h))
+    }
+}
+
+/// For maximized or minimized windows Windows saves the normal rectangle in workspace coordinates.
+pub fn context_position(w: &Win, monitor: &crate::util::Monitor) -> Option<(Rect, bool)> {
+    if !context_allowed(w) || w.monitor != monitor.id {
+        return None;
+    }
+    unsafe {
+        let h = hwnd(w.hwnd);
+        let mut p = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+        GetWindowPlacement(h, &mut p).ok()?;
+        let iconic = IsIconic(h).as_bool();
+        let maximized = IsZoomed(h).as_bool() || iconic && p.flags.contains(WPF_RESTORETOMAXIMIZED);
+        let place = if iconic || maximized {
+            let work = monitor.work_area()?;
+            from(p.rcNormalPosition).offset((work.left - monitor.x) as f32, (work.top - monitor.y) as f32)
+        } else {
+            let mut r = RECT::default();
+            GetWindowRect(h, &mut r).ok()?;
+            from(r)
+        };
+        Some((place, maximized))
+    }
+}
+
+/// Unlike a drag, a work context restores a specific rectangle and maximize state.
+pub fn context_move(w: &Win, monitor: isize, place: Rect, maximized: bool) -> bool {
+    context_allowed(w) && move_to(w.hwnd, &Landing { monitor, seen: place, place, maximized })
+}
+
+/// Windows may accept an asynchronous move but an app can enforce its own size.
+pub fn context_placed(w: &Win, monitor: isize, place: Rect, maximized: bool) -> bool {
+    if !exists(w.hwnd) || !context_allowed(w) {
+        return false;
+    }
+    unsafe {
+        let h = hwnd(w.hwnd);
+        if MonitorFromWindow(h, MONITOR_DEFAULTTONULL).0 as isize != monitor || IsIconic(h).as_bool() || IsZoomed(h).as_bool() != maximized {
+            return false;
+        }
+        if maximized {
+            return true;
+        }
+        let mut r = RECT::default();
+        GetWindowRect(h, &mut r).is_ok() && {
+            let actual = from(r);
+            [actual.x - place.x, actual.y - place.y, actual.w - place.w, actual.h - place.h].iter().all(|d| d.abs() <= 24.)
+        }
+    }
+}
+
 fn id_of(m: HMONITOR) -> isize {
     m.0 as isize
 }
@@ -611,6 +669,12 @@ pub fn describe(exe: &str) -> String {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_disappeared_window_is_never_moved() {
+        let w = Win { hwnd: 0, title: "Test".into(), aumid: String::new(), exe: "test.exe".into(), pid: 0, minimized: false, monitor: 0 };
+        assert!(!context_move(&w, 0, rect(0., 0., 640., 480.), false));
+        assert!(!context_placed(&w, 0, rect(0., 0., 640., 480.), false));
+    }
     #[test]
     fn a_program_windows_never_saw_as_a_game_is_not_listed() {
         assert!(!listed_game(""));

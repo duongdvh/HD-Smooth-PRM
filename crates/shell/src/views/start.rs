@@ -89,6 +89,7 @@ pub fn draw(ui: &mut Ui) {
         (g::POWER, tr("Power"), Act::Open(What::Menu(Menu::Power))),
         (g::LOCK, tr("Lock"), Act::Session(Session::Lock)),
         (g::SETTINGS, tr("Windows settings"), Act::Url("ms-settings:".into())),
+        (g::APPS, tr("Workspaces"), Act::WorkspaceSearch(false)),
     ] {
         let b = foot.cut_right(40.0);
         ui.icon_button(b.center(36.0, 36.0), gl, l, act).tip = Some(l.into());
@@ -243,7 +244,16 @@ pub fn body(ui: &mut Ui) {
 fn results(ui: &mut Ui, mut a: Rect) {
     let (st, c) = (ui.st, ui.c);
     let mut foot = a.cut_bottom(20.0);
-    for (key, what) in [("Enter", tr("Open")), ("Ctrl + Enter", tr("As administrator")), ("↑ ↓", tr("Choose")), ("Esc", tr("Close"))] {
+    let action = st.results.get(st.selected).map(|h| &h.act);
+    let workspace = matches!(action, Some(Act::SaveWorkspace(_) | Act::RestoreWorkspace(_, _) | Act::WorkspaceSearch(_)));
+    let primary = match action {
+        Some(Act::SaveWorkspace(_) | Act::WorkspaceSearch(true)) => tr("Save workspace"),
+        _ => tr("Open"),
+    };
+    for (key, what) in [("Enter", primary), ("Ctrl + Enter", tr("As administrator")), ("↑ ↓", tr("Choose")), ("Esc", tr("Close"))] {
+        if workspace && key == "Ctrl + Enter" {
+            continue;
+        }
         let w = ui.p.measure(key, 11.0, 600) + 12.0;
         let k = foot.cut_left(w);
         ui.p.fill(k, 6.0, c.track);
@@ -298,7 +308,7 @@ fn results(ui: &mut Ui, mut a: Rect) {
     ui.center(&h.title, side.cut_top(24.0), 16.0, 600, c.text);
     ui.center(if h.sub.is_empty() { h.kind } else { &h.sub }, side.cut_top(20.0), 12.0, 400, c.dim);
     side.cut_top(12.0);
-    ui.button(side.cut_top(36.0), None, tr("Open"), Kind::Primary, Act::Result(st.selected));
+    ui.button(side.cut_top(36.0), None, primary, Kind::Primary, Act::Result(st.selected));
     for (gl, l, act) in &h.more {
         if side.h < LINE {
             break;

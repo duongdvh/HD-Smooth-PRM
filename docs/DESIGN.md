@@ -125,6 +125,12 @@ lie on top without the keyboard. So whoever starts something says so (`App::expe
 not come forward, is brought to the front by us. If the keyboard has moved on in the meantime, nothing happens. If no window comes, the keyboard
 goes back to where it was before Start.
 
+## Named work contexts
+
+Work contexts are only captured/restored on user action from Start. Their window identity is the actual AUMID or executable, independent of taskbar grouping, with title matching before assigning other windows of the same app. Each live window is used at most once. Save the normal rectangle relative to a stable monitor identity's work area plus maximize state; if that monitor is absent, fit into the primary work area. Minimized windows are restored to their normal/maximized state. The same platform movement code used for dragging handles placement, with a fresh ownership, privilege, responsiveness and fullscreen check and a bounded verification wait. No window is closed or elevated.
+
+The worker opens missing apps without command-line arguments, from the installed app index or a captured local executable path. It waits up to 12 seconds for new windows, then checks placement for up to 2 seconds; apps can constrain sizing or be single-instance. There is no periodic workspace job, no injection, and no reopening private document/tab state. The local DPAPI-protected store includes titles to disambiguate windows; the new store rejects plaintext. The result names skipped apps and counts successful placements. Optional Focus respects an active timer.
+
 ## What was copied
 
 `core/stash.rs` keeps the list, `shell/clips.rs` does everything with it. Pictures are saved the way they were copied, each in a folder
@@ -278,6 +284,7 @@ In `%LOCALAPPDATA%\Smooth` (or the folder in `SMOOTH_HOME`):
 |---|---|
 | `config.toml` | settings; a wrong value falls back alone, an unreadable file is kept as `config.broken.toml` |
 | `todos.json`, `events.json`, `stash.json`, `screen.json` | your data |
+| `workspaces.json` | named window layouts, encrypted with Windows DPAPI |
 | `stash` | the pictures that were copied |
 | `taskbar.txt` | there only while the taskbar is hidden |
 | `timer.json` | there only during an update: the timer that was running |

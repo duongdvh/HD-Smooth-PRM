@@ -278,6 +278,18 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
             }
             What::Start
         }
+        "workspace" | "workspace-save" => {
+            st.workspaces = vec![smooth_core::workspace::Context {
+                name: "Studio".into(),
+                windows: vec![smooth_core::workspace::Window { app: "id:Test".into(), title: "Test".into(), screen: "display".into(), area: [0., 0., 0.5, 1.], maximized: false }],
+            }];
+            let q = if name == "workspace-save" { format!("{} Studio", tr("Save workspace")) } else { "Studio".into() };
+            st.drafts.insert(Field::Search, TextBox::new(&q));
+            st.field = Some(Field::Search);
+            st.results = crate::search::results(st, &q);
+            st.selected = 0;
+            What::Start
+        }
         "search" => {
             st.drafts.insert(Field::Search, TextBox::new("no"));
             st.field = Some(Field::Search);

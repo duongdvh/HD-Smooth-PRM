@@ -88,6 +88,15 @@ impl App {
             Act::App(id) => self.app(&id, at.monitor),
             Act::Windows(id) => self.open(What::Windows(id), Some(at.monitor), Some(at.from)),
             Act::Launch(id) => self.launch(id, false),
+            Act::WorkspaceSearch(save) => {
+                let q = if save { format!("{} ", tr("Save workspace")) } else { tr("Workspaces").into() };
+                self.st.drafts.insert(Field::Search, TextBox::new(&q));
+                self.set_field(Some(Field::Search));
+                self.edited(Field::Search);
+            }
+            Act::SaveWorkspace(name) => self.save_workspace(name),
+            Act::RestoreWorkspace(name, focus) => self.restore_workspace(name, focus),
+            Act::DeleteWorkspace(name) => self.delete_workspace(name),
             Act::Admin(id) => self.launch(id, true),
             Act::NewWindow(id) => self.launch(id, false),
             Act::EditButton(id) => {
@@ -624,7 +633,7 @@ impl App {
             apps::launch(&target, admin);
         });
     }
-    fn timer(&mut self, secs: i64, focus: bool) {
+    pub(crate) fn timer(&mut self, secs: i64, focus: bool) {
         self.st.timer = Some(Timer { total: secs, ends: Instant::now() + Duration::from_secs(secs.max(1) as u64), paused: None, focus });
         self.timer_changed();
         if self.panel() == Some(&What::Start) {
