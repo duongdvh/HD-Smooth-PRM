@@ -26,6 +26,10 @@ Smooth Pro is a community modification of [Smooth by fursonek](https://github.co
 **Modified project:** Smooth Pro, released under the applicable terms of the upstream GPL-3.0 project.
 
 
+## Notable project updates
+
+See [PROJECT_UPDATES.md](PROJECT_UPDATES.md) for key changes, user impact, verification and important notes. Versioned release history remains in [CHANGELOG.md](CHANGELOG.md).
+
 ## What it does
 
 **The bar** has one island per thing: apps, date and weather, memory, processor, GPU, disks, network, AI plan limits, GitHub
