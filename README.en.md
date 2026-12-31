@@ -57,7 +57,7 @@ three speeds.
 notification, a volume change, a microphone or camera in use, a login code to copy. Click it and it becomes the home panel:
 
 - player with seeking, timer and focus mode;
-- stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program;
+- stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program; drop 1–20 images to get optional offline image tools (see below);
 - to-do list, notifications, calendar. “Dentist at 3 pm tomorrow” is enough to add an event.
 
 Turn off *Settings → Notifications → Home popups* to keep Home steady when changing volume, receiving
@@ -140,6 +140,12 @@ pins a running EVKey or UniKey switch if the tray has no pins yet.
 
 Click the clock or bell to see the month, agenda and notifications. The moon button quiets Smooth alerts.
 Right-click the clock for the Windows notification centre. Select the far right corner to show or restore the desktop.
+
+### Image tools on the pill
+
+Drop 1–20 image files on the pill and choose **Compress to JPEG (75%)**, resize the long side to **1280/1920 px (PNG)**, or **Merge images into PDF** (one A4 page per image, in drop order). Choose **Keep in stash** to skip processing; the original group is always stashed as before. Right-click an image-file group in Win+V to reopen Image tools. Mixed or non-image groups keep the existing stash behavior.
+
+Results go in a fresh `Smooth output` (or numbered) folder beside the first source and appear in the stash. Sources and previous results are never overwritten. Processing uses the installed Windows WIC codecs offline (HEIC/AVIF require the corresponding codec); limits are 40 megapixels and 128 MiB per source. Compression skips a result that is not smaller, PNG resize keeps transparency and never upscales; JPEG/PDF composite transparency on white. Only the first frame is used and metadata is not copied. PDF caps each image at 2400 px on the long side and fails as a whole if any image fails.
 
 ## Your taskbar always comes back
 

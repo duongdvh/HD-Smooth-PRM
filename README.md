@@ -31,6 +31,12 @@ Xem [PROJECT_UPDATES.md](PROJECT_UPDATES.md) để theo dõi các thay đổi ch
 - **Cài đặt nhanh** điều khiển Wi-Fi, Bluetooth, âm lượng từng ứng dụng, độ sáng và chế độ nguồn.
 - **Hỗ trợ tiếng Việt**, tiếng Anh và tiếng Ba Lan trong giao diện. Để chọn tiếng Việt, vào *Settings → General → Language → Tiếng Việt*.
 
+### Xử lý ảnh bằng pill
+
+Kéo thả từ 1–20 tệp ảnh vào pill giữa thanh tác vụ, rồi chọn **Nén thành JPEG (75%)**, thu nhỏ cạnh dài xuống **1280/1920 px (PNG)** hoặc **Gộp ảnh thành PDF** (mỗi ảnh một trang A4 theo thứ tự thả). Chọn **Chỉ giữ trong khay tạm** để không xử lý. Nhóm ảnh gốc vẫn được cất như trước; nhấp chuột phải vào nhóm ảnh trong Win+V để mở lại Công cụ ảnh. Nhóm lẫn tệp không phải ảnh vẫn chỉ vào khay tạm.
+
+Kết quả được lưu vào thư mục mới `Smooth output` (hoặc tên có số) cạnh ảnh đầu tiên, đồng thời xuất hiện trong khay tạm. Không ghi đè ảnh gốc hay kết quả trước. Xử lý ngoại tuyến với codec ảnh WIC có sẵn trên Windows (HEIC/AVIF cần codec tương ứng); ảnh tối đa 40 megapixel và 128 MiB/tệp. Nén bỏ qua ảnh nếu JPEG không nhỏ hơn bản gốc; PNG giữ độ trong suốt và không phóng lớn. JPEG/PDF dùng nền trắng, chỉ lấy khung hình đầu tiên và không giữ metadata. PDF giới hạn cạnh dài 2400 px/ảnh, dừng cả thao tác nếu có ảnh lỗi.
+
 ## Cài đặt và dùng thử
 
 Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Tải bản phát hành mới nhất từ dự án Smooth Pro](https://github.com/100dayvibecoding/smooth-pro/releases/latest). Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.

@@ -38,6 +38,7 @@ pub enum Msg {
     Stats(Sample),
     Copied(Copied),
     ReadImage(u32, Option<String>),
+    FileTools(u64, os::file_tools::Report),
     /// The pointer moves with something dragged out of the stash.
     Dragged,
     /// It has been let go; `true` when somebody took it.

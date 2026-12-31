@@ -900,7 +900,7 @@ impl App {
             Ev::Shortcut(key) => self.shortcut(key),
             Ev::Call(Call::Show) => self.open(What::Settings(Page::General), None, None),
             Ev::ClaudeChanged => self.after(Tick::Claude, 150),
-            Ev::Drop(h, files, text) => self.dropped(h, files, text),
+            Ev::Drop(h, at, files, text) => self.dropped(h, at, files, text),
             Ev::Drag(h, at) => self.dragged(h, at),
             Ev::Ask(h, n, a) => self.asked(h, n, a),
             e => self.input(e),
@@ -1116,6 +1116,16 @@ impl App {
                 }
             }
             Msg::Copied(c) => self.copied(c),
+            Msg::FileTools(id, report) => {
+                self.st.file_tools_busy = false;
+                let status = format!("{}: {} · {}: {} · {}: {}", tr("Files created"), report.created.len(), tr("Not smaller"), report.skipped, tr("Files failed"), report.failed);
+                if !report.created.is_empty() {
+                    self.keep(smooth_core::stash::StashKind::Files(report.created));
+                }
+                self.st.file_tools_report = Some((id, status.clone()));
+                self.say(tr("Image tools"), &status);
+                self.dirty |= topic::VIEW | topic::LISTS;
+            }
             Msg::ReadImage(sequence, result) => {
                 self.st.reading_image = false;
                 self.dirty |= topic::LISTS | topic::VIEW;

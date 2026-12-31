@@ -251,6 +251,14 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
                 .collect();
             What::Settings(Page::Look)
         }
+        "menu-file-tools" | "menu-file-tools-done" => {
+            st.stash.push(StashKind::Files(vec!["C:\\Example\\one.png".into(), "C:\\Example\\two.jpg".into()]), st.now, None);
+            let id = st.stash.items[0].id;
+            if name == "menu-file-tools-done" {
+                st.file_tools_report = Some((id, format!("{}: 2 · {}: 0 · {}: 0", tr("Files created"), tr("Not smaller"), tr("Files failed"))));
+            }
+            What::Menu(Menu::FileTools(id))
+        }
         "start" => What::Start,
         "start-folders" | "start-folder" | "start-rename" | "start-group" | "start-insert" | "menu-start-folder" | "menu-start-move" => {
             use smooth_core::start::{Key, Pins};

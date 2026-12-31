@@ -393,6 +393,30 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
             }
             rows
         }
+        Menu::FileTools(id) => {
+            use smooth_core::file_tools::{eligible, Operation};
+            let Some(StashKind::Files(files)) = st.stash.get(*id).map(|x| &x.kind) else { return vec![] };
+            if !eligible(files) {
+                return vec![];
+            }
+            let head = format!("{} · {}", tr("Images in stash"), files.len());
+            let mut v = vec![i(QUESTION, &head, Act::None)];
+            if st.file_tools_busy {
+                v.push(i(QUESTION, tr("Processing images…"), Act::None));
+            } else {
+                if let Some((_, report)) = st.file_tools_report.as_ref().filter(|(item, _)| item == id) {
+                    v.push(i(QUESTION, report, Act::None));
+                }
+                v.extend([
+                    i(g::PICTURE, tr("Compress to JPEG (75%)"), Act::FileTools(*id, Operation::Compress)),
+                    i(g::PICTURE, tr("Resize to 1280 px (PNG)"), Act::FileTools(*id, Operation::Resize(1280))),
+                    i(g::PICTURE, tr("Resize to 1920 px (PNG)"), Act::FileTools(*id, Operation::Resize(1920))),
+                    i(g::FILE, tr("Merge images into PDF"), Act::FileTools(*id, Operation::Pdf)),
+                ]);
+            }
+            v.extend([None, i(g::STASH, tr("Keep in stash"), Act::None)]);
+            v
+        }
         Menu::Stash(id) => {
             let Some(x) = st.stash.items.iter().find(|i| i.id == *id) else { return vec![] };
             let mut v = vec![
@@ -403,6 +427,9 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
             ];
             match &x.kind {
                 StashKind::Files(f) => {
+                    if smooth_core::file_tools::eligible(f) {
+                        v.push(i(g::PICTURE, tr("Image tools"), Act::Open(What::Menu(Menu::FileTools(*id)))));
+                    }
                     if let Some(f) = f.first() {
                         v.push(i(g::WINDOW, tr("Open"), Act::Url(f.clone())));
                         v.push(i(g::FOLDER, tr("Show in folder"), Act::Reveal(f.clone())));

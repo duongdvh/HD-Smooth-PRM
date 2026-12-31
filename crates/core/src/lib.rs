@@ -10,6 +10,7 @@ pub mod counters;
 pub mod date;
 pub mod edit;
 pub mod feeds;
+pub mod file_tools;
 pub mod gpu;
 pub mod groups;
 pub mod i18n;

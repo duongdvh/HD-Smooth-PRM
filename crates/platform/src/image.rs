@@ -158,6 +158,90 @@ pub fn png(p: &Pixels) -> Result<Vec<u8>> {
     }
 }
 
+/// Decode one still frame for a dropped-file operation. Bound memory even before scaling.
+pub fn load_for_tools(path: &str, max: u32) -> Result<Pixels> {
+    unsafe {
+        let f = wic()?;
+        let d = f.CreateDecoderFromFilename(&HSTRING::from(path), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand)?;
+        let frame = d.GetFrame(0)?;
+        let (mut w, mut h) = (0, 0);
+        frame.GetSize(&mut w, &mut h)?;
+        if w == 0 || h == 0 || u64::from(w) * u64::from(h) > 40_000_000 {
+            return Err(E_FAIL.into());
+        }
+        // Apply common EXIF orientations before resizing; leave the source and its metadata untouched.
+        let orientation = frame
+            .GetMetadataQueryReader()
+            .ok()
+            .and_then(|reader| {
+                [w!("/app1/ifd/{ushort=274}"), w!("/ifd/{ushort=274}")].iter().find_map(|name| {
+                    let mut value = windows::Win32::System::Com::StructuredStorage::PROPVARIANT::default();
+                    reader.GetMetadataByName(*name, &mut value).ok()?;
+                    u16::try_from(&value).ok()
+                })
+            })
+            .unwrap_or(1);
+        let transform = match orientation {
+            2 => 8,
+            3 => 2,
+            4 => 16,
+            5 => 9,
+            6 => 1,
+            7 => 11,
+            8 => 3,
+            _ => 0,
+        };
+        let mut src: IWICBitmapSource = frame.cast()?;
+        if transform != 0 {
+            let rot = f.CreateBitmapFlipRotator()?;
+            rot.Initialize(&src, WICBitmapTransformOptions(transform))?;
+            src = rot.cast()?;
+        }
+        copy_out(&f, &src, max)
+    }
+}
+
+/// Encode a JPEG using WIC. Premultiplied transparent pixels are composited onto white.
+pub fn jpeg(mut p: Pixels, quality: f32) -> Result<Vec<u8>> {
+    use windows::Win32::System::Com::StructuredStorage::PROPBAG2;
+    use windows::Win32::System::Variant::VARIANT;
+    for q in p.bgra.as_chunks_mut::<4>().0 {
+        let white = 255 - q[3];
+        for c in &mut q[..3] {
+            *c = c.saturating_add(white);
+        }
+        q[3] = 255;
+    }
+    unsafe {
+        let f = wic()?;
+        let bmp = f.CreateBitmapFromMemory(p.w, p.h, &GUID_WICPixelFormat32bppPBGRA, p.w * 4, &p.bgra)?;
+        let c = f.CreateFormatConverter()?;
+        c.Initialize(&bmp, &GUID_WICPixelFormat24bppBGR, WICBitmapDitherTypeNone, None, 0., WICBitmapPaletteTypeCustom)?;
+        let s = SHCreateMemStream(None).ok_or(Error::from(E_OUTOFMEMORY))?;
+        let e = f.CreateEncoder(&GUID_ContainerFormatJpeg, std::ptr::null())?;
+        e.Initialize(&s, WICBitmapEncoderNoCache)?;
+        let (mut frame, mut options) = (None, None);
+        e.CreateNewFrame(&mut frame, &mut options)?;
+        let frame = frame.ok_or(Error::from(E_FAIL))?;
+        let options = options.ok_or(Error::from(E_FAIL))?;
+        let property = PROPBAG2 { pstrName: PWSTR(w!("ImageQuality").0.cast_mut()), ..Default::default() };
+        options.Write(1, &property, &VARIANT::from(quality.clamp(0., 1.)))?;
+        frame.Initialize(&options)?;
+        frame.SetSize(p.w, p.h)?;
+        let mut fmt = GUID_WICPixelFormat24bppBGR;
+        frame.SetPixelFormat(&mut fmt)?;
+        frame.WriteSource(&c, std::ptr::null())?;
+        frame.Commit()?;
+        e.Commit()?;
+        let mut len = 0;
+        s.Seek(0, STREAM_SEEK_END, Some(&mut len))?;
+        s.Seek(0, STREAM_SEEK_SET, None)?;
+        let mut out = vec![0; len as usize];
+        s.Read(out.as_mut_ptr() as _, len as u32, None).ok()?;
+        Ok(out)
+    }
+}
+
 /// Pixels of a GDI bitmap. Frees nothing.
 pub fn from_hbitmap(b: HBITMAP) -> Option<Pixels> {
     unsafe {
