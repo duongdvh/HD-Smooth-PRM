@@ -837,7 +837,7 @@ fn rows(l: &mut List, p: Page) {
         Page::About => {
             l.section(smooth_core::APP);
             let title = format!("{} {}", tr("Version"), Version::own());
-            let detail = st.update.newer().map_or_else(|| tr("Stable releases").into(), |r| tr("Smooth Pro {} is available").replace("{}", &r.version.to_string()));
+            let detail = st.update.newer().map_or_else(|| tr("Stable releases").into(), |r| tr("Smooth PRM {} is available").replace("{}", &r.version.to_string()));
             l.button(&title, &detail, tr("Updates"), Act::Open(What::Settings(Page::Updates)));
             if cfg!(feature = "msi") {
                 l.button("MSI x64", tr("Managed by Windows Installer"), tr("Open Installed apps"), Act::Url("ms-settings:appsfeatures".into()));

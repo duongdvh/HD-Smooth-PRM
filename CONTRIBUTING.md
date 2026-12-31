@@ -1,4 +1,4 @@
-# Contributing to Smooth Pro
+# Contributing to Smooth PRM
 
 HD-Smooth-PRM is maintained and developed by [@duongdvh](https://github.com/duongdvh). For the current project, please direct contributions, issues and release coordination to this repository and its maintainer.
 
@@ -40,15 +40,15 @@ cargo test --workspace
 1. Write a section `## x.y.z` at the top of [CHANGELOG.md](CHANGELOG.md). It is the text of the release and what people read before they update.
    Use headings, lists and plain sentences; the program shows nothing else.
 2. Set the same version in `Cargo.toml`, and run `cargo check` so that `Cargo.lock` follows.
-3. Commit, then `git tag vx.y.z` and `git push origin main vx.y.z`.
+3. After CI and installer verification, run the release workflow on main, or push an immutable `smooth-prm-vx.y.z` tag. Existing upstream tags must remain untouched.
 
 [The workflow](.github/workflows/release.yml) compares the three, tests the MSI build, signs the update and verifies the
 detached signature with the new executable before publishing the MSI and `.msi.sig` together.
-The signing step reads `SMOOTH_UPDATE_SIGNING_KEY` (base64 PKCS#8, ECDSA P-256) from Actions secrets. Its public key must
-match [the key embedded in the app](installer/update-public-key.bin). Older installed versions need that same key to accept an update.
-Local builds only require the public key. A maintainer with the matching Windows DPAPI backup can sign a build with
+The signing step reads `SMOOTH_PRM_UPDATE_SIGNING_KEY` (base64 PKCS#8, ECDSA P-256) from Actions secrets. Its public key must
+match [the key embedded in the app](installer/prm-update-public-key.bin). Older installed versions need that same key to accept an update.
+For the first release, the maintainer must run `.\installer\new-prm-signing-key.ps1` in PowerShell 7.2+ with authenticated GitHub CLI. It stores a DPAPI backup for the current Windows user, uploads only the private key to the Actions secret via stdin, and writes the public key to the repository. Commit only that public key; never commit the backup or private key. A zero-filled placeholder cannot sign or verify updates. Local builds only require the public key. A maintainer with the matching Windows DPAPI backup can sign a build with
 `.\installer\sign-update.ps1 -Version x.y.z -LocalKey` in PowerShell 7.2+ and check it with
-`target\release\smooth.exe --verify-update out\Smooth-Pro-x.y.z-x64.msi` (exit code 0 on success).
+`target\release\smooth.exe --verify-update out\Smooth-PRM-x.y.z-x64.msi` (exit code 0 on success).
 Try installing and upgrading with Windows Installer before tagging a release. Windows Installer blocks downgrades.
 
 ## Reporting a problem

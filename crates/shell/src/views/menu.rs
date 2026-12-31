@@ -384,7 +384,7 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
                 i(g::SEARCH, tr("Start and search"), Act::Open(What::Start)),
                 i(g::HIDE, tr("Show desktop"), Act::Desktop),
                 None,
-                i(g::APPS, tr("Smooth Pro settings"), Act::Open(What::Settings(Page::General))),
+                i(g::APPS, tr("Smooth PRM settings"), Act::Open(What::Settings(Page::General))),
                 i(g::POWER, tr("Shut down or sign out"), Act::Open(What::Menu(Menu::Power))),
             ]);
             v

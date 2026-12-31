@@ -2653,7 +2653,7 @@ impl App {
         if (looking || !self.game && self.st.update_notifications()) && self.st.update.memory.tell(v) {
             let _ = store::save(&crate::update::memory_file(), &self.st.update.memory);
             if !looking {
-                self.say_update(&tr("Smooth Pro {} is available").replace("{}", &v.to_string()), tr("Click to see what is new"));
+                self.say_update(&tr("Smooth PRM {} is available").replace("{}", &v.to_string()), tr("Click to see what is new"));
             }
         }
         if cfg!(feature = "msi") && self.st.cfg.general.updates && self.st.cfg.general.download_updates && !self.st.update.cached && self.st.update.installable {

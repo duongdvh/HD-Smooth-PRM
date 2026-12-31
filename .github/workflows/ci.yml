@@ -45,6 +45,6 @@ jobs:
         run: .\build-msi.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: smooth-pro-x64-msi
-          path: out/Smooth-Pro-*-x64.msi
+          name: smooth-prm-x64-msi
+          path: out/Smooth-PRM-*-x64.msi
           if-no-files-found: error

@@ -4,16 +4,16 @@
 
 </div>
 
-<p align="center"><img src="docs/images/banner.webp" width="100%" alt="Thanh tác vụ Smooth Pro trên ba hình nền"></p>
-<h1 align="center">Smooth Pro</h1>
+<p align="center"><img src="docs/images/banner.webp" width="100%" alt="Thanh tác vụ Smooth PRM trên ba hình nền"></p>
+<h1 align="center">Smooth PRM</h1>
 <p align="center">Giao diện desktop tùy chỉnh cho Windows 11 và Windows 10 (hỗ trợ thử nghiệm).</p>
 
 ![Giao diện tối với cài đặt nhanh, Home và menu Start](docs/images/dark.jpg)
 
 
-## Smooth Pro là gì?
+## Smooth PRM là gì?
 
-Smooth Pro là bản phát triển cộng đồng dựa trên [Smooth của fursonek](https://github.com/fursonek/smooth), được [100dayvibecoding](https://github.com/100dayvibecoding/smooth-pro) mở rộng. Kho lưu trữ này giữ nguyên lịch sử tác giả của hai dự án và tiếp tục phát triển tại [HD-Smooth-PRM](https://github.com/duongdvh/HD-Smooth-PRM).
+Smooth PRM là bản phát triển cộng đồng dựa trên [Smooth của fursonek](https://github.com/fursonek/smooth), được [100dayvibecoding](https://github.com/100dayvibecoding/smooth-pro) mở rộng. Kho lưu trữ này giữ nguyên lịch sử tác giả của hai dự án và tiếp tục phát triển tại [HD-Smooth-PRM](https://github.com/duongdvh/HD-Smooth-PRM).
 
 Ứng dụng thay thế Taskbar, menu Start, Alt+Tab và bảng cài đặt nhanh trên Windows. Giao diện được viết bằng Rust và dùng bộ dựng giao diện của Windows. Ứng dụng không yêu cầu tài khoản hoặc dịch vụ chạy nền.
 
@@ -52,7 +52,7 @@ Mặc định tắt. Vào **Cài đặt → Home → Lời bài hát** để b�
 
 ## Cài đặt và dùng thử
 
-Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Tải bản phát hành mới nhất từ dự án Smooth Pro](https://github.com/100dayvibecoding/smooth-pro/releases/latest). Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.
+Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Trang phát hành Smooth PRM](https://github.com/duongdvh/HD-Smooth-PRM/releases). Chỉ tải khi có tài sản MSI tại trang phát hành. Smooth PRM là sản phẩm độc lập, không nâng cấp đè Smooth Pro; hãy thoát Smooth Pro trước khi dùng. Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.
 
 Nếu muốn tự biên dịch, cần Rust với bộ công cụ MSVC x64, Visual Studio C++ Build Tools và .NET 10 SDK. Tại thư mục dự án, chạy `.\build-msi.ps1` trong PowerShell để tạo bộ cài trong thư mục `out`.
 
@@ -76,7 +76,7 @@ Nhắc việc xuất hiện trên pill từ 08:00 giờ Việt Nam, một lần 
 
 Khi tạo VietQR, ứng dụng dùng Windows DPAPI để mã hóa mã ngân hàng và số tài khoản gần nhất trong `vietqr.dat`. Đóng bảng sẽ xóa số tiền và nội dung khỏi biểu mẫu. Chọn **Xóa tài khoản đã lưu** để xóa thông tin trên máy. Chế độ trình chiếu ẩn lệnh VietQR và đóng bảng đang mở. Người nhìn thấy mã QR có thể đọc thông tin nhận tiền trong mã.
 
-Smooth Pro lưu trạng thái Taskbar trước khi ẩn. Nếu ứng dụng dừng bất thường, tiến trình bảo vệ sẽ khôi phục Taskbar. Bạn cũng có thể chạy `smooth --restore` khi cần.
+Smooth PRM lưu trạng thái Taskbar trước khi ẩn. Nếu ứng dụng dừng bất thường, tiến trình bảo vệ sẽ khôi phục Taskbar. Bạn cũng có thể chạy `smooth --restore` khi cần.
 
 ## Nguồn gốc và giấy phép
 

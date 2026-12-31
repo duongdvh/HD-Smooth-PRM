@@ -5,25 +5,25 @@
 </div>
 
 <p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
-<h1 align="center">Smooth Pro</h1>
+<h1 align="center">Smooth PRM</h1>
 <p align="center">A customizable desktop shell for Windows 11 and Windows 10 (preview).</p>
 
 ![Dark theme: quick settings, home panel and Start above the bar](docs/images/dark.jpg)
 
-Smooth Pro takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
+Smooth PRM takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
 written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account.
 
-> **Smooth Pro 1.2.2** fixes overlapping dates in Home at high display scaling and centres alerts on compact Taskbars. The x64 MSI supports Windows 11 and Windows 10 version 1909 (build 18363) or newer in preview.
-> [Download the latest x64 MSI](https://github.com/100dayvibecoding/smooth-pro/releases/latest) · [Release notes](CHANGELOG.md)
+> **Smooth PRM 1.0.0** is the first planned independent release. Do not run the original Smooth Pro and Smooth PRM at the same time. Download only an MSI published on the release page.
+> [Download the latest x64 MSI](https://github.com/duongdvh/HD-Smooth-PRM/releases/latest) · [Release notes](CHANGELOG.md)
 
-## Smooth Pro / Smooth Pro (English first)
+## Smooth PRM / Smooth PRM (English first)
 
-Smooth Pro is a community modification of [Smooth by fursonek](https://github.com/fursonek/smooth). It keeps the original project’s native Windows shell approach and extends it with additional Taskbar layout, Home, appearance, widget, tray, browser-profile, folder, preset, context-rule and MSI installation controls.
+Smooth PRM is a community modification of [Smooth by fursonek](https://github.com/fursonek/smooth). It keeps the original project’s native Windows shell approach and extends it with additional Taskbar layout, Home, appearance, widget, tray, browser-profile, folder, preset, context-rule and MSI installation controls.
 
 **Author and maintainer:** 100dayvibecoding
 **TikTok:** [@100dayvibecoding](https://www.tiktok.com/@100dayvibecoding)
 **Upstream source:** [github.com/fursonek/smooth](https://github.com/fursonek/smooth)
-**Modified project:** Smooth Pro, released under the applicable terms of the upstream GPL-3.0 project.
+**Modified project:** Smooth PRM, released under the applicable terms of the upstream GPL-3.0 project.
 
 
 ## Notable project updates
@@ -42,7 +42,7 @@ sides.
 Enable *Settings → Widgets → GPU* to show load, graphics memory or temperature on the bar or in Resources.
 Choose a graphics card or follow the busiest one. If the driver has no temperature reading, the bar shows load.
 
-To keep maximised windows clear of Smooth Pro, enable *General → Replace the taskbar*, set
+To keep maximised windows clear of Smooth PRM, enable *General → Replace the taskbar*, set
 *Taskbar → Hide by itself* to *Never* and turn on *Keep space for the bar*.
 
 Hover over a player on the bar to play, pause or skip tracks from its window preview. Smooth shows the controls the
@@ -185,11 +185,11 @@ Replacing a part of the system is only acceptable if it can never leave you with
 
 ## Getting it
 
-Run `winver` to check your build. The `Smooth-Pro-<version>-x64.msi` installer supports Windows 11 x64 and, from Smooth Pro 1.2.1, Windows 10 x64 build 18363 or newer in preview. It installs for the current user in
-`%LOCALAPPDATA%\Programs\Smooth Pro`. Open **Smooth Pro** from Start. The package is unsigned and Windows may show
+Run `winver` to check your build. The `Smooth-PRM-<version>-x64.msi` installer supports Windows 11 x64 and, Windows 10 x64 build 18363 or newer in preview. It installs for the current user in
+`%LOCALAPPDATA%\Programs\Smooth PRM`. Open **Smooth PRM** from Start. The package is unsigned and Windows may show
 a warning on first use.
 
-Enable *Settings → General → Start with Windows* to launch Smooth Pro when you sign in.
+Enable *Settings → General → Start with Windows* to launch Smooth PRM when you sign in.
 
 To build the installer locally, use [Rust](https://rustup.rs) with the x64 MSVC toolchain, the Visual Studio C++ build
 tools and the .NET 10 SDK. In PowerShell at the repository root run
@@ -202,19 +202,19 @@ The script restores the WiX SDK, builds the release binary, checks its version a
 To try the installed program beside the Windows taskbar, run the following in PowerShell.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Smooth Pro\smooth.exe" --try
+& "$env:LOCALAPPDATA\Programs\Smooth PRM\smooth.exe" --try
 ```
 
-On Windows 10, try this before starting Smooth Pro normally. The Taskbar uses Segoe UI and Segoe MDL2 Assets when newer fonts are missing. If Windows cannot enable Live glass on a display, Smooth Pro uses Wallpaper on that display. With Windows transparency turned off, it uses Solid unless you enable the wallpaper fallback in Appearance.
+On Windows 10, try this before starting Smooth PRM normally. The Taskbar uses Segoe UI and Segoe MDL2 Assets when newer fonts are missing. If Windows cannot enable Live glass on a display, Smooth PRM uses Wallpaper on that display. With Windows transparency turned off, it uses Solid unless you enable the wallpaper fallback in Appearance.
 
 Under *Settings → Updates*, choose **Check now** and **See what is new**. **Update now** downloads the MSI, checks its size,
 SHA-256 and detached signature and installs it. Closing the panel while it downloads defers installation. With optional background
-downloads enabled, choose **Install now** when ready. Smooth Pro saves a settings backup in `backups\config-before-update.toml`,
+downloads enabled, choose **Install now** when ready. Smooth PRM saves a settings backup in `backups\config-before-update.toml`,
 restores the Windows taskbar, and reopens after Windows Installer finishes. Restart Windows if the installer requests it.
 
-For a manual upgrade, quit Smooth Pro and run the newer MSI. The updater uses the accompanying `.msi.sig` file automatically.
-Use *Settings → Apps → Installed apps → Smooth Pro* to remove it. Settings, to-dos and events live in
-`%LOCALAPPDATA%\Smooth Pro` and survive upgrades and removal.
+For a manual upgrade, quit Smooth PRM and run the newer MSI. The updater uses the accompanying `.msi.sig` file automatically.
+Use *Settings → Apps → Installed apps → Smooth PRM* to remove it. Settings, to-dos and events live in
+`%LOCALAPPDATA%\Smooth PRM` and survive upgrades and removal.
 
 ## What it costs
 
@@ -234,13 +234,13 @@ time at rest comes from reading the load for the islands every two seconds, and 
 
 ## Privacy
 
-There is no telemetry and no account. Smooth Pro checks GitHub for stable releases after startup and every six hours by default.
+There is no telemetry and no account. Smooth PRM checks GitHub for stable releases after startup and every six hours by default.
 Turn off automatic checks under *Settings → Updates*. GitHub receives your network address and the app name and version.
 Other network features depend on what you enable.
 
 | | |
 |---|---|
-| New versions | A public request for the latest release and, when downloading, its assets on [GitHub](https://github.com/100dayvibecoding/smooth-pro/releases) |
+| New versions | A public request for the latest release and, when downloading, its assets on [GitHub](https://github.com/duongdvh/HD-Smooth-PRM/releases) |
 | Weather | what you type to find your town, then its coordinates, to [Open-Meteo](https://open-meteo.com) |
 | GitHub activity | your public contributions page, once you enter a user name |
 | Calendars | the HTTPS calendar addresses you add. Local `.ics` files are read on the PC |
@@ -249,21 +249,21 @@ Other network features depend on what you enable.
 Creating a VietQR code saves only the latest bank BIN and account number in `vietqr.dat`, encrypted with Windows DPAPI for the current user. Closing the panel clears the amount and note. Choose **Forget account** to delete the saved details. Presentation mode hides the command and closes an open VietQR panel. Anyone who sees the QR code can read the transfer details.
 
 Login codes are found in local notifications. Clipboard history can be switched off and skips items marked private by password managers.
-Smooth Pro uses Windows DPAPI for the current Windows account to encrypt the history list and new clipboard pictures on disk.
+Smooth PRM uses Windows DPAPI for the current Windows account to encrypt the history list and new clipboard pictures on disk.
 Existing history is migrated automatically. Older PNGs stay readable. Opening, editing, revealing or dragging a picture as a file
 leaves a regular PNG on disk so other apps can keep using it.
 
-Smooth Pro reads T3 Code and Codex limits from local files. After you connect Claude Code, it reads the status line
+Smooth PRM reads T3 Code and Codex limits from local files. After you connect Claude Code, it reads the status line
 and checks for a recent local `/usage` report for the signed-in account. For optional Antigravity checks, the CLI
-handles sign-in and Smooth Pro keeps the latest quota reading in memory.
+handles sign-in and Smooth PRM keeps the latest quota reading in memory.
 The pictures of people in notifications come from the list of notifications Windows keeps.
 
 ## Limits from anywhere
 
 For **Claude Code**, choose *Settings → AI limits → Claude Code → Connect*. The status line can supply the five-hour
 and seven-day limits after your first response. To check sooner, run `/usage` inside Claude Code in a terminal, then
-choose *Refresh* in Smooth Pro. This rereads local data. Claude Code needs to report percentages for your plan.
-If Smooth Pro moved, choose *Reconnect* to update the command. An existing custom status line still receives its
+choose *Refresh* in Smooth PRM. This rereads local data. Claude Code needs to report percentages for your plan.
+If Smooth PRM moved, choose *Reconnect* to update the command. An existing custom status line still receives its
 original input. [Claude Code status line](https://code.claude.com/docs/en/statusline)
 
 For **Antigravity**, sign in to the Antigravity CLI (`agy` 1.4.8 or later) and enable *Settings → AI limits → Antigravity*.

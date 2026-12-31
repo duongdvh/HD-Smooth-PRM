@@ -4,6 +4,13 @@
 
 Tài liệu này nêu các thay đổi đáng chú ý của **HD-Smooth-PRM** để người dùng và người phát triển theo dõi. Lịch sử phiên bản và ghi chú phát hành đã có trong [CHANGELOG.md](CHANGELOG.md); không coi những thay đổi tài liệu dưới đây là một bản phát hành phần mềm.
 
+## 2026-12-31 — Tích hợp PR #1–#11, chuẩn bị Smooth PRM 1.0.0
+
+- [PR #12](https://github.com/duongdvh/HD-Smooth-PRM/pull/12) giữ lịch sử PR gốc, dùng #8 làm nền và giải quyết các đoạn xung đột của #1, #9, #10, #11. Phần 0 chưa tái hiện, phần 9 thanh dọc chưa thực hiện.
+- Chuẩn bị bộ cài Smooth PRM, khóa cập nhật riêng, phiên bản 1.0.0 và tag smooth-prm-v1.0.0; không thay tag upstream. Không chạy đồng thời hai shell thay thế Taskbar.
+- Đã chạy cargo fmt. Test cục bộ bị chặn khi link Windows GNU (đường dẫn Unicode/dlltool); phải xác nhận CI Windows MSVC, kiểm thử cài/gỡ, giao diện và chữ ký trước khi phát hành. Chưa có MSI phát hành.
+- Khóa công khai PRM hiện là giá trị chờ thiết lập, updater từ chối chữ ký không hợp lệ. Maintainer phải chạy installer/new-prm-signing-key.ps1 từ tài khoản riêng, commit khóa công khai và xác nhận CI.
+
 ## 2026-12-31 — Nghiệm thu tích hợp Phần 1–5
 
 [PR #8](https://github.com/duongdvh/HD-Smooth-PRM/pull/8) ghép năm PR tính năng. Khi bật Presentation, ứng dụng đóng bảng VietQR và xóa mã cùng các trường nhập trước khi bắt đầu đếm ngược.

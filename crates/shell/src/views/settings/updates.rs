@@ -49,7 +49,7 @@ pub(super) fn rows(l: &mut List) {
             let skip = tr("Skip this version");
             let w = l.ui.p.measure(label, 13.0, 600) + 30.0;
             let sw = l.ui.p.measure(skip, 13.0, 600) + 26.0;
-            if let Some(mut row) = l.row(&tr("Smooth Pro {} is available").replace("{}", &version), &info, w + sw + 4.0) {
+            if let Some(mut row) = l.row(&tr("Smooth PRM {} is available").replace("{}", &version), &info, w + sw + 4.0) {
                 l.ui.button(row.cut_right(w).center(w, 32.0), None, label, Kind::Primary, Act::Open(What::Update));
                 row.cut_right(4.0);
                 l.ui.button(row.cut_right(sw).center(sw, 32.0), None, skip, Kind::Quiet, Act::SkipUpdate);

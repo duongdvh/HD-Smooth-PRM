@@ -1,7 +1,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="Smooth Pro" Manufacturer="100dayvibecoding" Version="$(var.Version)"
-           UpgradeCode="B4A41F85-DA0C-4FE8-B84F-69DF2D8C4931" Language="1033" Scope="perUser" InstallerVersion="500">
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Smooth Pro is already installed."
+  <Package Name="Smooth PRM" Manufacturer="duongdvh" Version="$(var.Version)"
+           UpgradeCode="0A4880BC-80EA-4BA9-BDBB-151B396D1C18" Language="1033" Scope="perUser" InstallerVersion="500">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Smooth PRM is already installed."
                   AllowSameVersionUpgrades="yes" Schedule="afterInstallExecute" />
     <!-- A rebuilt MSI can carry a newer binary with the same Cargo file version. -->
     <SetProperty Id="REINSTALLMODE" Value="emus" Before="CostInitialize" Sequence="execute"
@@ -23,7 +23,7 @@
     </Property>
     <!-- Keep maintenance available even if the build number cannot be read. -->
     <Launch Condition="Installed OR (VersionNT64 AND WINBUILD AND WINBUILD &gt;= 18363)"
-            Message="Smooth Pro requires Windows 10 x64 version 1909 (build 18363) or later, or Windows 11 x64." />
+            Message="Smooth PRM requires Windows 10 x64 version 1909 (build 18363) or later, or Windows 11 x64." />
     <Icon Id="Smooth.ico" SourceFile="..\crates\shell\res\smooth.ico" />
     <Property Id="ARPPRODUCTICON" Value="Smooth.ico" />
     <ui:WixUI Id="WixUI_Minimal" />
@@ -31,18 +31,18 @@
 
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="Programs" Name="Programs">
-        <Directory Id="INSTALLFOLDER" Name="Smooth Pro" />
+        <Directory Id="INSTALLFOLDER" Name="Smooth PRM" />
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
     <StandardDirectory Id="StartupFolder" />
-    <Feature Id="Smooth" Title="Smooth Pro" Level="1">
-      <Component Id="Application" Directory="INSTALLFOLDER" Guid="82E83C7D-9617-49DA-A705-8171919D4E4B">
+    <Feature Id="Smooth" Title="Smooth PRM" Level="1">
+      <Component Id="Application" Directory="INSTALLFOLDER" Guid="DDF4B524-60A9-419E-BC37-20F37487C0DF">
         <File Id="SmoothExe" Name="smooth.exe" Source="$(var.Payload)" />
-        <RegistryValue Root="HKCU" Key="Software\Smooth Pro" Name="Version" Value="[ProductVersion]" Type="string" KeyPath="yes" />
-        <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="Smooth Pro" Target="[#SmoothExe]"
-                  WorkingDirectory="INSTALLFOLDER" Description="Smooth Pro desktop shell for Windows 10 and 11" Icon="Smooth.ico" />
-        <RemoveFile Id="StartupLink" Directory="StartupFolder" Name="Smooth Pro.lnk" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Smooth PRM" Name="Version" Value="[ProductVersion]" Type="string" KeyPath="yes" />
+        <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="Smooth PRM" Target="[#SmoothExe]"
+                  WorkingDirectory="INSTALLFOLDER" Description="Smooth PRM desktop shell for Windows 10 and 11" Icon="Smooth.ico" />
+        <RemoveFile Id="StartupLink" Directory="StartupFolder" Name="Smooth PRM.lnk" On="uninstall" />
         <RemoveFolder Id="RemoveApp" Directory="INSTALLFOLDER" On="uninstall" />
         <RemoveFolder Id="RemoveProgramsIfEmpty" Directory="Programs" On="uninstall" />
       </Component>

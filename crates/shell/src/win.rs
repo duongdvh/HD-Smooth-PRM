@@ -221,7 +221,7 @@ pub fn text_cursor(on: bool) {
 }
 
 fn call_message() -> u32 {
-    unsafe { RegisterWindowMessageW(w!("SmoothShellCall")) }
+    unsafe { RegisterWindowMessageW(w!("SmoothPrmShellCall")) }
 }
 
 unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
@@ -395,8 +395,8 @@ unsafe fn ime_event(h: HWND, flags: u32) -> Ev {
     Ev::Ime { composition, result }
 }
 
-pub const CLASS: PCWSTR = w!("SmoothShell");
-const HOST: PCWSTR = w!("SmoothShellHost");
+pub const CLASS: PCWSTR = w!("SmoothPrmShell");
+const HOST: PCWSTR = w!("SmoothPrmShellHost");
 
 pub fn bind(host: isize, key: u8, on: bool) -> bool {
     unsafe {

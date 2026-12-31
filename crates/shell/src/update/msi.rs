@@ -19,8 +19,8 @@ use windows::Win32::Storage::FileSystem::FILE_SHARE_READ;
 use windows::Win32::System::Registry::HKEY_CURRENT_USER;
 use windows::Win32::System::Threading::{CREATE_NEW_PROCESS_GROUP, DETACHED_PROCESS};
 
-const PUBLIC_KEY: &[u8; 72] = include_bytes!("../../../../installer/update-public-key.bin");
-const HELPER: &str = "SmoothPro.Update.exe";
+const PUBLIC_KEY: &[u8; 72] = include_bytes!("../../../../installer/prm-update-public-key.bin");
+const HELPER: &str = "SmoothPrm.Update.exe";
 
 fn folder() -> PathBuf {
     util::data_dir().join("updates")
@@ -34,7 +34,7 @@ fn registered() -> bool {
     std::env::var_os("SMOOTH_HOME").is_none()
         && std::env::var_os("SMOOTH_TEST").is_none()
         && installed().is_absolute()
-        && util::reg_text(HKEY_CURRENT_USER, r"Software\Smooth Pro", "Version").as_deref() == Some(env!("CARGO_PKG_VERSION"))
+        && util::reg_text(HKEY_CURRENT_USER, r"Software\Smooth PRM", "Version").as_deref() == Some(env!("CARGO_PKG_VERSION"))
 }
 
 pub fn can_install() -> bool {
@@ -54,7 +54,7 @@ pub(super) fn latest(json: &str) -> Answer {
 }
 
 fn signed(version: Version, size: u64, digest: &str, signature: &[u8]) -> bool {
-    digest.len() == 64 && util::verify_p256(PUBLIC_KEY, version.manifest(size, digest).as_bytes(), signature)
+    PUBLIC_KEY.starts_with(b"ECS1") && digest.len() == 64 && util::verify_p256(PUBLIC_KEY, version.manifest(size, digest).as_bytes(), signature)
 }
 
 fn lock(path: &Path) -> io::Result<File> {
@@ -92,7 +92,7 @@ pub fn verify_package(path: &Path) -> bool {
 
 pub(super) fn fetch(link: &Link, release: &Release, trial: bool, install_now: bool) -> Result<Outcome, String> {
     if !can_install() || release.version <= Version::own() {
-        return Err(tr("Open the installed copy of Smooth Pro to update").into());
+        return Err(tr("Open the installed copy of Smooth PRM to update").into());
     }
     let path = folder().join(release.version.installer());
     if checked(&path, release.version, Some(release)).is_none() {
@@ -205,7 +205,7 @@ fn remove_older(dir: &Path, before: Version) {
         let filename = entry.file_name();
         let Some(name) = filename.to_str() else { continue };
         let base = name.strip_suffix(".sig").unwrap_or(name);
-        let version = base.strip_prefix("Smooth-Pro-").and_then(|s| s.strip_suffix("-x64.msi")).and_then(Version::parse);
+        let version = base.strip_prefix("Smooth-PRM-").and_then(|s| s.strip_suffix("-x64.msi")).and_then(Version::parse);
         if version.is_some_and(|v| v < before && v.installer() == base) {
             let _ = fs::remove_file(entry.path());
         }
@@ -237,7 +237,7 @@ mod tests {
     fn the_system_installer_gets_one_path_and_never_reboots_windows() {
         let program = util::system_installer().unwrap();
         assert!(program.is_absolute() && program.is_file());
-        let path = r"C:\Users\Thử nghiệm\Smooth Pro\updates\Smooth-Pro-1.2.0-x64.msi";
+        let path = r"C:\Users\Thử nghiệm\Smooth PRM\updates\Smooth-PRM-1.2.0-x64.msi";
         let command = installer_command(&program, Path::new(path));
         assert_eq!(command.get_program(), program.as_os_str());
         assert!(command.get_args().eq(["/i", path, "/passive", "/norestart"]));
@@ -267,7 +267,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("smooth-cache-{}", std::process::id()));
         let old = Version(1, 1, 1).installer();
         let next = Version(1, 1, 2).installer();
-        let files = [&old, &format!("{old}.sig"), &next, &format!("{next}.sig"), "save.msi", "Smooth-Pro-v1.0.1-x64.msi", "extra.sig"];
+        let files = [&old, &format!("{old}.sig"), &next, &format!("{next}.sig"), "save.msi", "Smooth-PRM-v1.0.1-x64.msi", "extra.sig"];
         for file in files {
             store::write_atomic(&dir.join(file), b"test").unwrap();
         }

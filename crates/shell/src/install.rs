@@ -23,7 +23,7 @@ type Done = windows::core::Result<()>;
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 /// Task Manager's switch for it.
 const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-const REMOVE: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Smooth Pro";
+const REMOVE: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Smooth PRM";
 
 fn exe() -> PathBuf {
     std::env::current_exe().unwrap_or_default()
@@ -34,14 +34,18 @@ fn wrong(m: impl std::fmt::Display) -> Error {
 
 /// Check standalone launches before taking over Explorer. Recovery and MSI maintenance must still run.
 pub fn check_windows() -> Done {
+    // A separate install must not take over the Taskbar while the original shell is running.
+    if unsafe { FindWindowW(w!("SmoothShellHost"), windows::core::PCWSTR::null()) }.is_ok() {
+        return Err(wrong(tr("Close Smooth Pro before starting Smooth PRM.")));
+    }
     if util::WindowsVersion::current() == util::WindowsVersion::Unsupported {
-        return Err(wrong(tr("Smooth Pro requires Windows 10 x64 version 1909 (build 18363) or later, or Windows 11 x64.")));
+        return Err(wrong(tr("Smooth PRM requires Windows 10 x64 version 1909 (build 18363) or later, or Windows 11 x64.")));
     }
     Ok(())
 }
 
 /// The MSI owns this shortcut's cleanup. It leaves the standalone edition's Run entry alone.
-const STARTUP_NAME: &str = "Smooth Pro.lnk";
+const STARTUP_NAME: &str = "Smooth PRM.lnk";
 pub const STARTUP: &str = "--startup";
 
 fn startup_link() -> windows::core::Result<PathBuf> {
@@ -155,10 +159,10 @@ fn folder(var: &str, rest: &str) -> PathBuf {
     PathBuf::from(std::env::var_os(var).unwrap_or_default()).join(rest)
 }
 pub(crate) fn home() -> PathBuf {
-    folder("LOCALAPPDATA", r"Programs\Smooth Pro")
+    folder("LOCALAPPDATA", r"Programs\Smooth PRM")
 }
 fn shortcut() -> PathBuf {
-    folder("APPDATA", r"Microsoft\Windows\Start Menu\Programs\Smooth Pro.lnk")
+    folder("APPDATA", r"Microsoft\Windows\Start Menu\Programs\Smooth PRM.lnk")
 }
 
 /// Ask the running copy to leave, and wait until its file is free.
@@ -231,7 +235,7 @@ pub fn refresh() {
 /// Undo all of it. Settings and lists are deleted only when the user says so.
 pub fn uninstall() -> Done {
     let ask = |text: &str, kind| unsafe { MessageBoxW(None, &HSTRING::from(text), &HSTRING::from(APP), kind | MB_SETFOREGROUND) };
-    if ask(tr("Remove Smooth Pro from this computer?"), MB_YESNO | MB_ICONQUESTION) != IDYES {
+    if ask(tr("Remove Smooth PRM from this computer?"), MB_YESNO | MB_ICONQUESTION) != IDYES {
         return Ok(());
     }
     let to = home().join("smooth.exe");
@@ -250,7 +254,7 @@ pub fn uninstall() -> Done {
     if ours && ask(tr("Delete your settings, notes and lists too?"), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES {
         let _ = std::fs::remove_dir_all(util::data_dir());
     }
-    ask(tr("Smooth Pro has been removed."), MB_OK | MB_ICONINFORMATION);
+    ask(tr("Smooth PRM has been removed."), MB_OK | MB_ICONINFORMATION);
     if exe() == to {
         // A running program cannot delete itself, so a command does it a moment later:
         // this one file, and its folder if nothing else is in it.
@@ -268,7 +272,7 @@ pub fn failed(e: &Error) {
         return eprintln!("{e}");
     }
     unsafe {
-        MessageBoxW(None, &HSTRING::from(e.message()), w!("Smooth Pro"), MB_OK | MB_ICONERROR);
+        MessageBoxW(None, &HSTRING::from(e.message()), w!("Smooth PRM"), MB_OK | MB_ICONERROR);
     }
 }
 
@@ -520,7 +524,7 @@ mod tests {
     #[test]
     fn startup_shortcut_migration_and_repair_respect_opt_in() {
         unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok().unwrap() };
-        let dir = std::env::temp_dir().join(format!("Smooth Pro startup {}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Smooth PRM startup {}", std::process::id()));
         let link = dir.join(STARTUP_NAME);
         let program = std::env::current_exe().unwrap();
         assert!(!repair_startup(&link, &program, false));
@@ -530,11 +534,11 @@ mod tests {
         let wrong_target = dir.join("old-smooth.exe");
         assert!(!repair_startup(&link, &wrong_target, false));
         assert_eq!(startup_args(&link, &program).as_deref(), Some(STARTUP));
-        apps::write_link(&link, &program.to_string_lossy(), "--try", "Smooth Pro").unwrap();
+        apps::write_link(&link, &program.to_string_lossy(), "--try", "Smooth PRM").unwrap();
         assert!(!repair_startup(&link, &program, false));
         assert!(repair_startup(&link, &program, true));
         assert_eq!(startup_args(&link, &program).as_deref(), Some(STARTUP));
-        apps::write_link(&link, &program.to_string_lossy(), "", "Smooth Pro").unwrap();
+        apps::write_link(&link, &program.to_string_lossy(), "", "Smooth PRM").unwrap();
         assert!(repair_startup(&link, &program, false));
         assert_eq!(startup_args(&link, &program).as_deref(), Some(STARTUP));
         // Replace the binary without changing the path, as an MSI upgrade does.
