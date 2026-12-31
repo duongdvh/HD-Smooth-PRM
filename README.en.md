@@ -63,6 +63,8 @@ notification, a volume change, a microphone or camera in use, a login code to co
 Turn off *Settings → Notifications → Home popups* to keep Home steady when changing volume, receiving
 notifications or login codes, or taking screenshots. You can still open Home and adjust the volume.
 
+**Presentation mode** is available from the pill's right-click menu or *Settings → General*. It turns on the existing privacy protections immediately, counts down three seconds, and shows the latest eligible Ctrl/Alt/Win shortcut on the pill for two seconds. Click the pill to stop. No key history is saved or sent, and it does not record video. Ordinary typing, Shift-only, right Alt (AltGr), repeats, injected keys and layout-dependent punctuation are excluded. Shortcut display is off at startup even if the privacy preference was saved. It pauses in Game mode and does not capture in `--try`.
+
 **What you copied** opens with <kbd>Win</kbd>+<kbd>V</kbd>: texts, links, colours, files, and pictures you can actually see.
 Type to search, arrows to choose, and <kbd>Enter</kbd> puts it right where you were typing. What you use often can be kept for good.
 Select a link to show its QR code or a picture to extract text using Windows OCR. Set the history size and automatic expiry of unpinned items in *Settings → Privacy*.

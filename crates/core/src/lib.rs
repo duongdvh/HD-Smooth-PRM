@@ -24,6 +24,7 @@ pub mod removal;
 pub mod sampling;
 pub mod search;
 pub mod secrets;
+pub mod shortcut;
 pub mod start;
 pub mod stash;
 pub mod store;

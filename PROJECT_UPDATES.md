@@ -20,6 +20,25 @@ Các mục trên chỉ thay đổi tài liệu và cách ghi nhận; không kh�
 
 Đối chiếu nội dung và liên kết giữa các file Markdown sau khi cập nhật. Không chạy lệnh build hoặc kiểm thử Rust cho thay đổi chỉ liên quan tài liệu này.
 
+## 2026-12-31 — Phần 5: Chế độ quay video / Presentation mode
+
+### Điểm cập nhật chính
+
+- Tái sử dụng nút Presentation mode và chức năng ẩn thông tin riêng tư hiện có (không tạo chế độ riêng thứ hai). Khi bật thủ công, đếm ngược 3 giây, sau đó hiện tổ hợp gần nhất trên pill trong 2 giây; bấm pill để dừng.
+- Chỉ nhận tổ hợp Ctrl, Alt hoặc Win, có thể kèm Shift. Bỏ qua Alt phải (AltGr), phím gõ thường, phím giữ lặp, phím mô phỏng, phím IME và ký hiệu phụ thuộc bố cục bàn phím. Không lưu lịch sử phím, không gửi dữ liệu đi, không tự quay video.
+- Hook dùng một ô atomic chứa tổ hợp mới nhất, không tạo chuỗi hoặc làm I/O; UI định dạng và đặt thời gian hiển thị. Không thay đổi cách hook chuyển phím hiện tại, không thêm hook hoặc dependency.
+
+### Điều đáng chú ý
+
+Hiển thị phím mặc định tắt và chỉ bật trong phiên người dùng chủ động bật chế độ; tùy chọn riêng tư cũ nếu được lưu vẫn giữ nguyên, nhưng không tự bật hiển thị phím khi khởi động. Chế độ Game và `--try` vẫn tôn trọng quy tắc ngừng hook. Pill được ưu tiên trong phiên (kể cả khi Home ẩn), bộ hẹn giờ Focus vẫn tiếp tục chạy. Chuỗi mới có tiếng Việt và tiếng Ba Lan.
+
+### Kiểm tra
+
+- Windows GNU x64: `cargo fmt --all` và `cargo fmt --all --check` đạt; `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` đạt; `cargo build -p smooth-shell --locked` đạt (cảnh báo build resource/icon môi trường GNU).
+- Test lọc tổ hợp red/green (1 failed trước triển khai, sau đó 2 đạt), test mailbox 1 đạt, test UI state 1 đạt. `cargo test --workspace --all-features --locked`: 398 đạt, 3 ignored, 1 failed ở `install::tests::startup_shortcut_migration_and_repair_respect_opt_in` (HRESULT 0x80004005, không xác minh được shortcut). Chạy riêng đúng test trên main chưa thay đổi (a2bacfc) tái hiện cùng lỗi ở install.rs:544, không phải hồi quy từ Phần 5.
+- Render 24 ảnh Direct2D: pill đếm ngược, trạng thái đang bật, tổ hợp giả, Settings General/Context/Privacy, cả VI/PL và sáng/tối; kiểm tra trực quan chữ và bố cục. Bản `--try` với SMOOTH_HOME riêng, SMOOTH_TEST=1, một màn hình: 0 ms CPU tăng trong mẫu nhàn rỗi 10 giây sau 5 giây khởi động (không cài hook, không đo độ trễ hook).
+- Chưa kiểm thử hook trực tiếp bằng các phím thật của người dùng, độ trễ hook trên thiết bị vật lý, DPI vật lý hoặc MSVC. Không thao tác phím người dùng trong quá trình kiểm thử.
+
 ## Mẫu ghi chú cho các thay đổi tiếp theo
 
 Sao chép mục này và thay bằng dữ liệu có thể kiểm chứng khi cập nhật tính năng:

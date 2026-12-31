@@ -11,6 +11,7 @@ use smooth_core::date::{countdown, minutes, span, Date};
 use smooth_core::feeds::Sky;
 use smooth_core::i18n::{plural, tr};
 use smooth_core::{rect, Rect};
+use std::rc::Rc;
 
 #[cfg(test)]
 pub const PILL_H: f32 = 46.0;
@@ -102,11 +103,12 @@ pub fn draw(ui: &mut Ui, i: Island) {
         if i == Island::Pill && a.w < size(st, sh, ctx, i).0 && (st.pill() != Pill::Toast || a.w < 160.0) {
             let label = match st.pill() {
                 Pill::Idle => idle_text(st),
+                Pill::Presentation => st.presentation_label(),
                 Pill::Volume => percent(st.sound.volume),
                 Pill::Timer => st.timer.as_ref().map(|t| countdown(t.left().as_secs_f32().ceil() as i64)).unwrap_or(whole.0),
                 _ => whole.0,
             };
-            s.tip = Some(label.clone());
+            s.tip = Some(if st.pill() == Pill::Presentation { tr("Stop presentation").into() } else { label.clone() });
             if a.w < 80.0 {
                 ui.p.circle(a.cx(), a.cy(), 4.0, c.accent);
             } else {
@@ -193,6 +195,7 @@ fn whole(st: &State, i: Island) -> Option<(String, Act)> {
                 [a] => (format!("{}: {}", a.title, doing(a.phase)), Act::Agent(a.id.clone())),
                 _ => ("T3 Code".into(), st.t3().map_or(Act::Toggle(What::Home), |a| Act::App(a.id.clone()))),
             },
+            Pill::Presentation => (format!("{} · {}", st.presentation_label(), tr("Stop presentation")), Act::Set(Rc::new(|c| c.context.presentation = false))),
             Pill::Shot => (tr("Screenshot").into(), Act::Open(What::Shot)),
             Pill::Code => (format!("{}: {}", tr("Copy"), st.code.as_ref()?.digits), Act::CopyCode),
             Pill::Media => (st.track.as_ref().map(|t| format!("{} – {}", t.title, t.artist))?, Act::Toggle(What::Home)),
@@ -1018,7 +1021,7 @@ pub fn shot_place(st: &State) -> Option<Rect> {
 
 fn pill(f: &mut Flow, st: &State) {
     let c = f.c;
-    if st.cfg.bar.home_tile.mode == HomeMode::Icon && !matches!(st.pill(), Pill::Shot | Pill::Toast | Pill::Volume | Pill::Code) {
+    if st.cfg.bar.home_tile.mode == HomeMode::Icon && !matches!(st.pill(), Pill::Shot | Pill::Toast | Pill::Volume | Pill::Code | Pill::Presentation) {
         f.add(st.cfg.bar.home_height(), |ui, r| {
             ui.p.icon(g::HOME, r, 19.0, c.text);
             if st.pill() != Pill::Idle {
@@ -1034,6 +1037,15 @@ fn pill(f: &mut Flow, st: &State) {
             f.gap(9.0);
             f.text(&idle_text(st), 13.5, 600, c.text);
             f.gap(20.0);
+        }
+        Pill::Presentation => {
+            f.gap(12.0);
+            f.icon(g::SCREEN, 15.0, c.accent);
+            f.gap(8.0);
+            f.text(&st.presentation_label(), 13.5, 600, c.text);
+            f.gap(12.0);
+            f.icon(g::CLOSE, 13.0, c.dim);
+            f.gap(12.0);
         }
         Pill::Agents => {
             let list = st.busy_agents();

@@ -117,6 +117,12 @@ not return within the time Windows allows, it would be removed without notice, s
 its idea of the held keys with the real one, since key releases disappear behind the lock screen and administrator prompts. And a release always
 goes where its press went: if Windows saw Ctrl go down and not come up, it would stay down for every program.
 
+## Presentation shortcut display
+
+The existing Presentation mode preference continues to hide private content immediately. Explicitly enabling it also starts a three-second countdown, then allows one current shortcut to appear on the pill for two seconds. The display session is not serialized and never starts merely because a saved privacy setting is enabled. The pill takes priority while active (including a detached pill for hidden Home), and clicking it stops the session; existing timers continue. No video recording is started.
+
+The existing hook checks one flag on key-down, then only accepts a non-repeating supported virtual key with Ctrl, Alt or Win held (Shift optional). Right Alt is conservatively excluded because it can be AltGr; injected events, text/IME and layout-dependent OEM keys are excluded too. No strings, disk IO, network requests or new hooks are involved. One atomic mailbox replaces the previous value and posts at most one wake-up while occupied, without changing the existing swallow/pass verdict. The UI formats the chord, clears it on timeout or disable, and only schedules ticks for the countdown and current shortcut. Game mode still releases the hook; trial mode never takes it. The keyboard legends are not a recording or history.
+
 ## Handing on the keyboard
 
 Start needs the keyboard, so its window is the one in front when something is launched from it. Windows lets a program we start take over from there,

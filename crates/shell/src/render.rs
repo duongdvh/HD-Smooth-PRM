@@ -431,6 +431,15 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
                     "agents" => st.agents = Some(vec![agent("Dark theme for the settings", Phase::Working), agent("Release notes", Phase::Working)]),
                     "code" => {}
                     "volume" => st.volume_until = Some(soon),
+                    "presentation" | "presentation-countdown" | "presentation-shortcut" => {
+                        st.cfg.context.presentation = true;
+                        st.presentation_session = true;
+                        if mode == "presentation-countdown" {
+                            st.presentation_countdown = Some(Instant::now() + Duration::from_secs(3));
+                        } else if mode == "presentation-shortcut" {
+                            st.presentation_shortcut = Some("Ctrl + Shift + S".into());
+                        }
+                    }
                     "timer" => st.timer = Some(Timer { total: 1500, ends: Instant::now() + Duration::from_secs(1112), paused: None, focus: true }),
                     _ => {}
                 }

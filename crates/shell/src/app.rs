@@ -45,6 +45,7 @@ pub enum Tick {
     Stats,
     /// Something the pill shows has run out.
     Pill,
+    Presentation,
     Windows,
     /// Is anything covering a screen?
     Look,
@@ -666,6 +667,19 @@ impl App {
                 }
                 self.shot_expires();
                 self.dirty |= topic::PILL | topic::NOTES;
+            }
+            Tick::Presentation => {
+                if let Some(end) = self.st.presentation_countdown {
+                    if end > Instant::now() {
+                        self.after(Tick::Presentation, 1000);
+                    } else {
+                        self.st.presentation_countdown = None;
+                        self.take_keys();
+                    }
+                } else {
+                    self.st.presentation_shortcut = None;
+                }
+                self.dirty |= topic::PILL;
             }
             Tick::Paste => self.go_on_pasting(),
             Tick::Land => self.land(),
@@ -1483,7 +1497,9 @@ impl App {
         // The list of Windows does the job when ours has nothing to show.
         let clips = g.clips_key && self.st.cfg.feeds.clipboard;
         keys::CLIPS.store(on && clips, Relaxed);
-        if on && !self.game && (g.win_key || g.alt_tab || g.media_keys || clips) {
+        let presentation = on && !self.game && self.st.cfg.context.presentation && self.st.presentation_session && self.st.presentation_countdown.is_none();
+        keys::presentation(presentation);
+        if on && !self.game && (g.win_key || g.alt_tab || g.media_keys || clips || presentation) {
             keys::start(self.link.post(Msg::Key));
         } else {
             keys::stop();
@@ -1732,6 +1748,8 @@ impl App {
             if game {
                 self.close(false);
                 self.pause_game_work();
+                self.st.presentation_shortcut = None;
+                self.dirty |= topic::PILL;
                 keys::stop();
             } else {
                 self.take_keys();
@@ -2707,6 +2725,14 @@ impl App {
             self.after(Tick::Look, 0);
         }
         if was.context.presentation != now.context.presentation {
+            self.st.presentation_session = now.context.presentation;
+            self.st.presentation_countdown = now.context.presentation.then(|| Instant::now() + Duration::from_secs(3));
+            self.st.presentation_shortcut = None;
+            self.cancel(Tick::Presentation);
+            if now.context.presentation {
+                self.after(Tick::Presentation, 1000);
+            }
+            self.take_keys();
             self.st.toast = None;
             self.st.code = None;
             self.st.shot = None;
