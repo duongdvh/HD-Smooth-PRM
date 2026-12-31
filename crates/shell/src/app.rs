@@ -639,6 +639,7 @@ impl App {
                 }
                 self.screen_time();
                 self.expire_clips();
+                self.check_lunar_reminders(util::now());
                 self.after(Tick::Minute, (60 - self.st.now.rem_euclid(60)) as u64 * 1000 + 20);
             }
             Tick::Second => {

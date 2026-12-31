@@ -1,5 +1,6 @@
 //! Things the user keeps: to-dos, own events, screen time. Plain JSON files, written atomically.
 use crate::date::Date;
+use crate::lunar::{LunarDate, Repeat};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -170,6 +171,37 @@ pub struct Todo {
 pub struct OwnEvent {
     pub title: String,
     pub start: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lunar: Option<LunarReminder>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct LunarReminder {
+    pub repeat: Repeat,
+    #[serde(default)]
+    pub last_notice: Option<Date>,
+}
+
+impl OwnEvent {
+    pub fn occurrence(&self, day: Date, lunar: Option<LunarDate>) -> Option<i64> {
+        let start = day.at(0);
+        if let Some(reminder) = &self.lunar {
+            (start >= self.start && lunar.is_some_and(|d| reminder.repeat.matches(d))).then_some(start)
+        } else {
+            (start..day.add(1).at(0)).contains(&self.start).then_some(self.start)
+        }
+    }
+    pub fn take_lunar_notice(&mut self, day: Date, lunar: Option<LunarDate>) -> bool {
+        if self.occurrence(day, lunar).is_none() {
+            return false;
+        }
+        let Some(reminder) = &mut self.lunar else { return false };
+        if reminder.last_notice.is_some_and(|last| last >= day) {
+            return false;
+        }
+        reminder.last_notice = Some(day);
+        true
+    }
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -198,6 +230,27 @@ impl ScreenTime {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn old_events_and_recurring_events_round_trip() {
+        let old: OwnEvent = serde_json::from_str(r#"{"title":"Lunch","start":0}"#).unwrap();
+        assert!(old.lunar.is_none());
+        assert_eq!(old.occurrence(Date::new(1970, 1, 1), None), Some(0));
+        assert!(!serde_json::to_string(&old).unwrap().contains("lunar"));
+        let first = Date::new(2025, 6, 25);
+        let leap = Date::new(2025, 7, 25);
+        let mut event = OwnEvent { title: "Reminder".into(), start: first.at(0), lunar: Some(LunarReminder { repeat: Repeat::Monthly { day: 1 }, last_notice: None }) };
+        let at = crate::lunar::convert;
+        assert_eq!(event.occurrence(first.add(-1), at(first.add(-1))), None);
+        assert!(event.take_lunar_notice(first, at(first)));
+        let mut event: OwnEvent = serde_json::from_str(&serde_json::to_string(&event).unwrap()).unwrap();
+        assert!(!event.take_lunar_notice(first, at(first)));
+        assert!(!event.take_lunar_notice(first.add(1), at(first.add(1))));
+        assert!(event.take_lunar_notice(leap, at(leap)));
+        assert!(!event.take_lunar_notice(first, at(first)));
+        event.lunar.as_mut().unwrap().repeat = Repeat::annually(at(first).unwrap());
+        assert_eq!(event.occurrence(leap, at(leap)), None);
+        assert_eq!(event.occurrence(first, at(first)), Some(first.at(0)));
+    }
     #[test]
     fn a_timer_goes_on() {
         let t = KeptTimer { total: 600, left: 90_000, at: 1000, paused: false, focus: true };

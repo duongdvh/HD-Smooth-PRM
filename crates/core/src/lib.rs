@@ -16,6 +16,7 @@ pub mod i18n;
 pub mod ics;
 pub mod layout;
 pub mod looks;
+pub mod lunar;
 pub mod preset;
 pub mod qr;
 pub mod quickadd;

@@ -139,6 +139,10 @@ The language indicator follows the focused window. Select it to pick a keyboard 
 pins a running EVKey or UniKey switch if the tray has no pins yet.
 
 Click the clock or bell to see the month, agenda and notifications. The moon button quiets Smooth alerts.
+
+The calendar in Home and Win+N also displays Vietnamese lunar dates (UTC+7, offline, Gregorian dates 1901–2100). An asterisk marks a leap month; select a date for the full lunar date.
+Select a day, optionally type a title in the add-event field, then choose **Add lunar reminder (title above)** and select an annual anniversary, monthly lunar day 1 or monthly full moon (day 15). Monthly reminders include leap months, and the calendar selects the first occurrence on or after the chosen day. Annual reminders require the exact lunar day, month and leap status; years without that date are skipped. Deleting an occurrence deletes the series.
+The pill reminds once per due Vietnamese day from 08:00, while Smooth is running with notification popups enabled. Focus, Do not disturb and Presentation mode defer reminders; missed days are not replayed. Reminders are kept locally with personal events.
 Right-click the clock for the Windows notification centre. Select the far right corner to show or restore the desktop.
 
 ## Your taskbar always comes back
