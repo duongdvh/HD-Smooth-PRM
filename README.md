@@ -31,6 +31,10 @@ Xem [PROJECT_UPDATES.md](PROJECT_UPDATES.md) để theo dõi các thay đổi ch
 - **Cài đặt nhanh** điều khiển Wi-Fi, Bluetooth, âm lượng từng ứng dụng, độ sáng và chế độ nguồn.
 - **Hỗ trợ tiếng Việt**, tiếng Anh và tiếng Ba Lan trong giao diện. Để chọn tiếng Việt, vào *Settings → General → Language → Tiếng Việt*.
 
+### Lời bài hát (LRCLIB)
+
+Mặc định tắt. Vào **Cài đặt → Home → Lời bài hát** để bật (tùy chọn gửi tên bài và ca sĩ đến `lrclib.net`). Khi đang phát bản thu có lời đồng bộ, pill ở chế độ hoạt động hiển thị dòng hiện tại; mở Home → Lời bài hát để xem tất cả các dòng, cuộn hoặc chuyển trang. Nếu nguồn chỉ có lời thường, chúng hiện trong Home, không chạy từng dòng trên pill. Chế độ trình chiếu ẩn lời và ngừng yêu cầu mới; lời không được ghi xuống đĩa. Tính năng dựa trên [Smooth v0.7.1 của fursonek](https://github.com/fursonek/smooth/tree/v0.7.1) (GPL-3.0).
+
 ## Cài đặt và dùng thử
 
 Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Tải bản phát hành mới nhất từ dự án Smooth Pro](https://github.com/100dayvibecoding/smooth-pro/releases/latest). Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.

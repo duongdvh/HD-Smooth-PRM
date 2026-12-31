@@ -20,6 +20,26 @@ Các mục trên chỉ thay đổi tài liệu và cách ghi nhận; không kh�
 
 Đối chiếu nội dung và liên kết giữa các file Markdown sau khi cập nhật. Không chạy lệnh build hoặc kiểm thử Rust cho thay đổi chỉ liên quan tài liệu này.
 
+## 2026-12-31 — PHẦN 7: Lời bài hát (LRCLIB)
+
+### Điểm cập nhật chính
+
+- Bật tùy chọn lời bài hát trong Cài đặt → Home. Pill hiện dòng đồng bộ với vị trí phát; tab lời bài hát của Home cho xem các dòng, cuộn và tua tới dòng có mốc thời gian nếu trình phát hỗ trợ. Lời không đồng bộ chỉ hiện trong Home.
+- Tích hợp bằng bộ theo dõi media, lịch đánh thức và WinHTTP sẵn có; không thêm dependency. Tham khảo và ghi công [fursonek/smooth v0.7.1](https://github.com/fursonek/smooth/tree/v0.7.1) (GPL-3.0), đặc biệt bộ phân tích LRC và đối chiếu thời lượng.
+
+### Điều đáng chú ý
+
+- Mặc định tắt (kể cả cấu hình cũ); khi bật, tên bài và nghệ sĩ được gửi tới lrclib.net để tìm lời. Presentation mode ẩn lời, ngừng yêu cầu mới; kết quả truy vấn đang chạy nếu có bị bỏ qua. Không ghi lời xuống đĩa.
+- Chỉ tra bài có thời lượng từ 1 tới 1200 giây khi đang phát, đối chiếu sai lệch tối đa 3 giây, tối đa 512 KiB phản hồi; không tự lặp truy vấn lỗi cho cùng bài. Kết quả đến muộn không được gắn với bài mới.
+- Bổ sung chuỗi tiếng Việt và Polish; không thay đổi điều khiển nhạc, ưu tiên thông báo/hẹn giờ hiện có.
+
+### Kiểm tra
+
+- Windows, Rust GNU: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` và `cargo build -p smooth-shell --locked` đều đạt.
+- `cargo test --workspace --all-features --locked`: 402 đạt, 3 ignored, 1 lỗi sẵn có trên main: `install::tests::startup_shortcut_migration_and_repair_respect_opt_in` (HRESULT 0x80004005, không xác minh được shortcut); 8 test lời bài hát đạt, chỉ dùng lời giả.
+- Render native: 17 ảnh (Home, pill, cài đặt Home và Privacy, sáng/tối VI/PL, thêm Home Presentation); kiểm tra đại diện cho giao diện hai ngôn ngữ, hai theme, dòng hiện tại và việc ẩn tab lời. Đo thử `--try` với `SMOOTH_TEST=1`, thư mục dữ liệu riêng, bật lời: 0,047 giây CPU trong 8,018 giây (0,58% một lõi), sau 7 giây khởi động. Đây là số đo ngắn trong chế độ thử, không phải benchmark khi phát nhạc.
+- Chưa thử gọi LRCLIB thật, đồng bộ với trình phát thật, tương tác cuộn/tua bằng chuột, UI Automation, nhiều màn hình/DPI hay build MSVC/installer. Không dùng lời bài hát thật trong các mẫu kiểm thử. Không tạo tag hay phát hành.
+
 ## Mẫu ghi chú cho các thay đổi tiếp theo
 
 Sao chép mục này và thay bằng dữ liệu có thể kiểm chứng khi cập nhật tính năng:

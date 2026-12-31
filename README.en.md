@@ -141,6 +141,10 @@ pins a running EVKey or UniKey switch if the tray has no pins yet.
 Click the clock or bell to see the month, agenda and notifications. The moon button quiets Smooth alerts.
 Right-click the clock for the Windows notification centre. Select the far right corner to show or restore the desktop.
 
+### Lyrics (LRCLIB)
+
+Off by default. Enable **Settings → Home → Lyrics** to send the song title and artist to `lrclib.net`. When timed lyrics are available, the activity pill shows the current line; the Home Lyrics tab lets you scroll or page through all lines. Plain lyrics are shown in Home only. Presentation mode hides lyrics and stops future requests (an already-started request may finish but its result is discarded). Lyrics are held in memory only. Based on [Smooth v0.7.1 by fursonek](https://github.com/fursonek/smooth/tree/v0.7.1), GPL-3.0.
+
 ## Your taskbar always comes back
 
 Replacing a part of the system is only acceptable if it can never leave you without one.

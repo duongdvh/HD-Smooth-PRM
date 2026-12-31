@@ -26,7 +26,7 @@ const EVENT_LIMIT: usize = 4;
 
 fn tabs(st: &State) -> impl Iterator<Item = Tab> {
     let h = &st.cfg.home;
-    [(h.stash, Tab::Stash), (h.todo, Tab::Todo), (h.notifications, Tab::Notes)].into_iter().filter_map(|(enabled, t)| enabled.then_some(t))
+    [(h.stash, Tab::Stash), (h.todo, Tab::Todo), (h.notifications, Tab::Notes), (st.lyrics_enabled() && has_media(st), Tab::Lyrics)].into_iter().filter_map(|(enabled, t)| enabled.then_some(t))
 }
 /// The tab on show; the chosen one may have been switched off.
 fn tab(st: &State) -> Option<Tab> {
@@ -138,6 +138,7 @@ fn content(ui: &mut Ui, mut a: Rect, scrolling: bool) {
                     ui.button(b, None, tr("Open settings"), Kind::Normal, Act::Url("ms-settings:privacy-notifications".into()));
                 }
                 Tab::Notes => ui.empty(list, g::BELL, tr("No notifications"), tr("Enjoy the quiet")),
+                Tab::Lyrics => ui.empty(list, g::TEXT, if st.lyrics.waiting() { tr("Looking for lyrics…") } else { tr("No lyrics for this song") }, tr("Source: LRCLIB")),
             }
         } else {
             let height = range.len() as f32 * row_height(on) + footer(on);
@@ -170,6 +171,7 @@ fn tab_strip(ui: &mut Ui, mut strip: Rect, on: Tab, range: &std::ops::Range<usiz
                 Tab::Stash => (tr("Stash"), tr("Stash"), 0),
                 Tab::Todo => (tr("To do"), tr("Tasks"), st.todos.iter().filter(|t| !t.done).count()),
                 Tab::Notes => (tr("Notifications"), tr("Alerts"), st.unread()),
+                Tab::Lyrics => (tr("Lyrics"), tr("Words"), 0),
             };
             let label = |text: &str| if n > 0 { format!("{text}  {n}") } else { text.to_string() };
             let mut title = label(name);
@@ -342,6 +344,7 @@ fn rows(st: &State, t: Tab) -> usize {
         Tab::Stash => st.stash.items.len(),
         Tab::Todo => st.todos.len(),
         Tab::Notes => st.notes.len(),
+        Tab::Lyrics => st.lyric_song().map_or(0, |s| s.lines.len()),
     }
 }
 fn row_height(t: Tab) -> f32 {
@@ -349,6 +352,7 @@ fn row_height(t: Tab) -> f32 {
         Tab::Stash => 46.0,
         Tab::Todo => 36.0,
         Tab::Notes => 62.0,
+        Tab::Lyrics => 54.0,
     }
 }
 pub fn ago(st: &State, utc: i64) -> String {
@@ -362,7 +366,7 @@ pub fn ago(st: &State, utc: i64) -> String {
 }
 
 fn footer(t: Tab) -> f32 {
-    if t == Tab::Todo {
+    if matches!(t, Tab::Todo | Tab::Lyrics) {
         0.0
     } else {
         34.0
@@ -445,6 +449,25 @@ fn draw_rows(ui: &mut Ui, mut a: Rect, t: Tab, range: std::ops::Range<usize>) {
             }
         }
         Tab::Notes => notifications(ui, a, range),
+        Tab::Lyrics => {
+            let Some(song) = st.lyric_song() else { return };
+            let current = st.lyric_line();
+            for i in range {
+                let Some(line) = song.lines.get(i) else { break };
+                let r = a.cut_top(h).inset(4.0, 2.0);
+                let active = current == Some(i);
+                if active {
+                    ui.p.fill(r, 10.0, c.accent.alpha(0.15));
+                    ui.p.fill(rect(r.x, r.y + 8.0, 3.0, r.h - 16.0), 1.5, c.accent);
+                }
+                let words = if line.text.is_empty() { "♪" } else { &line.text };
+                if song.synced && st.track.as_ref().is_some_and(|t| t.can_seek && line.at <= t.duration) {
+                    let hit = ui.spot(r, words, 10.0, Act::Media(smooth_platform::media::Cmd::Seek(line.at)));
+                    hit.tip = Some(words.to_owned());
+                }
+                ui.p.text(words, r.inset(10.0, 4.0), smooth_compose::TextStyle { size: 14.0, weight: if active { 600 } else { 400 }, align: Align::Left, color: c.text, wrap: true });
+            }
+        }
     }
 }
 
@@ -597,6 +620,43 @@ mod tests {
     }
 
     #[test]
+    fn lyrics_opt_in_and_presentation_hide_request_and_content() {
+        use smooth_core::lyrics::{parse, Song};
+        let (mut st, _) = home();
+        st.track = Some(smooth_platform::media::Track {
+            app: "Player".into(),
+            title: "Fake track".into(),
+            artist: "Fake singer".into(),
+            cover: None,
+            playing: true,
+            position: 2.0,
+            duration: 90.0,
+            at: std::time::Instant::now(),
+            can_next: false,
+            can_prev: false,
+            can_seek: true,
+            sources: 1,
+        });
+        st.cfg.home.media = true;
+        st.tab = Tab::Lyrics;
+        assert!(!st.cfg.home.lyrics && st.lyrics_key().is_none() && tab(&st) != Some(Tab::Lyrics));
+        st.cfg.home.lyrics = true;
+        assert!(st.lyrics.sync(st.lyrics_key()));
+        let (g, _, duration) = st.lyrics.begin().unwrap();
+        st.lyrics.finish(g, Some(Song { duration, lines: parse("[00:01] Fake line").into(), synced: true }));
+        assert_eq!(st.current_lyric(), Some("Fake line"));
+        assert_eq!(tab(&st), Some(Tab::Lyrics));
+        assert_eq!(rows(&st, Tab::Lyrics), 1);
+        st.cfg.context.presentation = true;
+        assert!(st.lyrics_key().is_none() && st.current_lyric().is_none());
+        assert_ne!(tab(&st), Some(Tab::Lyrics));
+        assert_eq!(rows(&st, Tab::Lyrics), 0);
+        st.cfg.context.presentation = false;
+        st.cfg.home.lyrics = false;
+        assert!(st.lyrics_key().is_none() && st.lyric_song().is_none());
+    }
+
+    #[test]
     fn home_reserves_the_full_add_event_field() {
         let (st, ctx) = home();
         let before_calendar = PAD + 50.0 + 12.0 + 52.0 + 10.0 + 36.0 + 10.0 + LIST + 10.0;
@@ -661,7 +721,7 @@ mod tests {
 
     #[test]
     fn long_lists_keep_every_item_reachable_and_clamp_after_deletion() {
-        for t in [Tab::Stash, Tab::Todo, Tab::Notes] {
+        for t in [Tab::Stash, Tab::Todo, Tab::Notes, Tab::Lyrics] {
             let slots = page_size(t);
             let count = 155usize;
             let mut seen = Vec::new();
