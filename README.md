@@ -25,6 +25,7 @@ Xem [PROJECT_UPDATES.md](PROJECT_UPDATES.md) để theo dõi các thay đổi ch
 
 - **Taskbar tùy chỉnh** có các ô hiển thị ứng dụng, ngày và thời tiết, CPU, GPU, RAM, ổ đĩa, mạng, giới hạn AI, hoạt động GitHub và thời gian sử dụng. Bạn có thể kéo để đổi thứ tự, chỉnh vị trí, tự động ẩn hoặc chỉ hiển thị trên màn hình chính.
 - **Home và vùng thông báo giữa Taskbar** hiển thị nhạc, bộ hẹn giờ, chế độ tập trung, lịch, việc cần làm, thông báo và nội dung bạn vừa sao chép.
+- **Chế độ trình chiếu**: bấm chuột phải trên pill và chọn *Chế độ trình chiếu* (hoặc Cài đặt → Chung). Sau 3 giây, pill hiện tổ hợp Ctrl, Alt hoặc Win gần nhất trong 2 giây. Bấm pill để dừng; không lưu lịch sử phím và không tự quay màn hình. AltGr, phím gõ thường, phím lặp và phím mô phỏng bị bỏ qua.
 - **Lịch sử clipboard** mở bằng <kbd>Win</kbd>+<kbd>V</kbd>, hỗ trợ văn bản, liên kết, ảnh và tệp. Có thể tìm kiếm, ghim mục thường dùng, xem mã QR của liên kết và nhận dạng chữ trong ảnh qua Windows OCR.
 - **Công cụ chữ Việt** trong <kbd>Win</kbd>+<kbd>V</kbd> chạy ngay trên máy. Nhấp chuột phải vào mục văn bản hoặc bấm biểu tượng **Aa** ở khung xem trước. Chọn sửa Telex (`tieengs Vieetj` → `tiếng Việt`), bỏ dấu, chuyển sang chữ hoa hoặc chữ thường rồi dán bằng <kbd>Ctrl</kbd>+<kbd>V</kbd>. Mục gốc và trạng thái ghim vẫn còn. Công cụ bỏ qua URL, email và đoạn mã nhận diện được. Nếu chữ không đổi, clipboard giữ nguyên.
 - **Start và tìm kiếm** mở bằng phím Windows. Tìm ứng dụng, tệp, cài đặt, phép tính và lệnh nhanh như `timer 10`.
@@ -60,7 +61,7 @@ Nhắc việc xuất hiện trên pill từ 08:00 giờ Việt Nam, một lần 
 
 ## Quyền riêng tư và khôi phục Taskbar
 
-Ứng dụng không có telemetry và không yêu cầu tài khoản. Tính năng kiểm tra cập nhật, thời tiết, lịch trực tuyến và các nguồn giới hạn AI chỉ liên hệ dịch vụ tương ứng khi được bật hoặc cấu hình. Lịch sử clipboard được bảo vệ bằng Windows DPAPI cho tài khoản đang dùng.
+Ứng dụng không có telemetry và không yêu cầu tài khoản. Tính năng kiểm tra cập nhật, thời tiết, lịch trực tuyến và các nguồn giới hạn AI chỉ liên hệ dịch vụ tương ứng khi được bật hoặc cấu hình. Lịch sử clipboard được bảo vệ bằng Windows DPAPI cho tài khoản đang dùng. Hiển thị phím tắt khi trình chiếu chỉ hoạt động trong phiên bật thủ công; không lưu hay gửi phím đi. Chế độ riêng tư đã lưu không tự bật hiển thị phím khi khởi động lại.
 
 Khi tạo VietQR, ứng dụng dùng Windows DPAPI để mã hóa mã ngân hàng và số tài khoản gần nhất trong `vietqr.dat`. Đóng bảng sẽ xóa số tiền và nội dung khỏi biểu mẫu. Chọn **Xóa tài khoản đã lưu** để xóa thông tin trên máy. Chế độ trình chiếu ẩn lệnh VietQR và đóng bảng đang mở. Người nhìn thấy mã QR có thể đọc thông tin nhận tiền trong mã.
 

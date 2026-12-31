@@ -456,6 +456,7 @@ pub enum Pill {
     /// Agents that wait or work, when there is nothing else to tell.
     Agents,
     Volume,
+    Presentation,
     Toast,
     Shot,
     Code,
@@ -575,6 +576,10 @@ pub struct State {
     pub wallpapers: Vec<String>,
     pub recent: Vec<(String, String)>,
     pub timer: Option<Timer>,
+    // Recording display is session-only, independent of the persisted privacy preference.
+    pub presentation_session: bool,
+    pub presentation_countdown: Option<Instant>,
+    pub presentation_shortcut: Option<String>,
 
     // The interface itself.
     pub tab: Tab,
@@ -693,6 +698,9 @@ impl State {
             wallpapers: vec![],
             recent: vec![],
             timer: None,
+            presentation_session: false,
+            presentation_countdown: None,
+            presentation_shortcut: None,
             tab: Tab::Stash,
             home_page: 0,
             day: Date::of(now),
@@ -1024,6 +1032,9 @@ impl State {
         }
     }
     pub fn home_popup(&self) -> bool {
+        if self.cfg.context.presentation && self.presentation_session && self.cfg.bar.home_tile.mode == HomeMode::Hidden {
+            return true;
+        }
         matches!(self.cfg.bar.home_tile.mode, HomeMode::Hidden | HomeMode::Activity) && self.transient_pill().is_some()
     }
     /// Inline and detached alerts obey the same switch, independently of ongoing activities.
@@ -1048,7 +1059,18 @@ impl State {
             self.code.as_ref().filter(|c| c.until > now).map(|_| Pill::Code)
         }
     }
+    pub fn presentation_label(&self) -> String {
+        use smooth_core::i18n::tr;
+        if let Some(end) = self.presentation_countdown {
+            format!("{} {}", tr("Starting in"), end.saturating_duration_since(Instant::now()).as_secs_f32().ceil() as u32)
+        } else {
+            self.presentation_shortcut.clone().unwrap_or_else(|| tr("Presentation mode").into())
+        }
+    }
     pub fn pill(&self) -> Pill {
+        if self.cfg.context.presentation && self.presentation_session {
+            return Pill::Presentation;
+        }
         let tile = &self.cfg.bar.home_tile;
         if let Some(alert) = self.transient_pill() {
             alert
@@ -1240,6 +1262,30 @@ mod tests {
         assert_eq!(st.traffic.len(), 60);
         assert_eq!(st.traffic.front(), Some(&(6.0, 0.0)));
         assert!(!st.sampled.contains_key(&Island::Disk));
+    }
+
+    #[test]
+    fn presentation_display_is_opt_in_and_works_in_every_home_mode() {
+        let mut st = State::new(Config::default(), os::util::system_look());
+        assert!(!st.cfg.context.presentation && !st.presentation_session);
+        st.cfg.context.presentation = true;
+        assert_ne!(st.pill(), Pill::Presentation, "a saved privacy preference does not capture keys");
+        st.presentation_session = true;
+        st.presentation_countdown = Some(Instant::now() + Duration::from_secs(3));
+        assert!(st.presentation_label().ends_with("3"));
+        st.presentation_countdown = None;
+        st.presentation_shortcut = Some("Ctrl + C".into());
+        st.volume_until = Some(Instant::now() + Duration::from_secs(5));
+        for &mode in HomeMode::ALL {
+            st.cfg.bar.home_tile.select(mode);
+            st.cfg.bar.home_tile.transient = smooth_core::config::Popups::Off;
+            assert_eq!(st.pill(), Pill::Presentation);
+            assert_eq!(st.presentation_label(), "Ctrl + C");
+            assert_eq!(st.home_in_row(), mode != HomeMode::Hidden);
+            assert_eq!(st.home_popup(), mode == HomeMode::Hidden);
+        }
+        st.cfg.context.presentation = false;
+        assert_ne!(st.pill(), Pill::Presentation);
     }
 
     #[test]

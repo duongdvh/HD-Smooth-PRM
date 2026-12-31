@@ -1514,6 +1514,15 @@ impl App {
                     self.act(if new { Act::NewWindow(id) } else { Act::App(id) }, at);
                 }
             }
+            Key::Shortcut => {
+                if let Some(chord) = keys::take_shortcut() {
+                    if self.st.cfg.context.presentation && self.st.presentation_session && self.st.presentation_countdown.is_none() && !self.game {
+                        self.st.presentation_shortcut = Some(chord.label());
+                        self.later(Tick::Presentation, 2000);
+                        self.dirty |= topic::PILL;
+                    }
+                }
+            }
             Key::VolumeUp => self.volume(2),
             Key::VolumeDown => self.volume(-2),
             Key::Mute => {
