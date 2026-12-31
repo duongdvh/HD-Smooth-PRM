@@ -5,6 +5,7 @@ use crate::ui::*;
 use smooth_compose::Align;
 use smooth_core::date::{clock, countdown, minutes};
 use smooth_core::i18n::{capital, long_date, month, tr, weekday_short};
+use smooth_core::lunar::{self, LunarDate};
 use smooth_core::stash::StashKind;
 use smooth_core::{rect, Rect};
 
@@ -22,6 +23,8 @@ const TODO_INPUT: f32 = 36.0;
 const TODO_GAP: f32 = 6.0;
 const DAY_ROW: f32 = 40.0;
 const EVENT_ROW: f32 = 40.0;
+const LUNAR_INFO: f32 = 24.0;
+const LUNAR_ACTION: f32 = 36.0;
 const EVENT_LIMIT: usize = 4;
 
 fn tabs(st: &State) -> impl Iterator<Item = Tab> {
@@ -42,7 +45,7 @@ fn weeks(st: &State, full: bool) -> usize {
 }
 pub(super) fn calendar_height(st: &State, full: bool) -> f32 {
     let events = st.appointments(st.day).take(EVENT_LIMIT).count().max(1);
-    34.0 + 22.0 + weeks(st, full) as f32 * DAY_ROW + 8.0 + events as f32 * EVENT_ROW + 8.0 + EVENT_ROW
+    34.0 + 22.0 + weeks(st, full) as f32 * DAY_ROW + 8.0 + LUNAR_INFO + events as f32 * EVENT_ROW + 8.0 + EVENT_ROW + LUNAR_ACTION
 }
 
 fn has_media(st: &State) -> bool {
@@ -493,6 +496,10 @@ pub fn calendar_target(out: &Out, height: f32, viewport: f32) -> Option<Rect> {
     Some(target)
 }
 
+fn lunar_label(date: LunarDate) -> String {
+    format!("{} {}/{}/{}{} · UTC+7", tr("Lunar calendar"), date.day, date.month, date.year, if date.leap { format!(" (* {})", tr("Leap month")) } else { String::new() })
+}
+
 pub(super) fn calendar(ui: &mut Ui, mut a: Rect, full: bool) {
     let (st, c) = (ui.st, ui.c);
     let monday = st.cfg.general.week_starts_monday;
@@ -520,7 +527,7 @@ pub(super) fn calendar(ui: &mut Ui, mut a: Rect, full: bool) {
         for (i, r) in a.cut_top(DAY_ROW).inset(0.0, 1.0).columns(7, 4.0).into_iter().enumerate() {
             let d = first.add((week * 7 + i) as i64);
             let on = d == st.day;
-            let q = r.center(36.0, 36.0);
+            let q = r.center(r.w.min(44.0), 38.0);
             if on {
                 ui.p.fill(q, 12.0, c.accent);
             } else if d == today {
@@ -533,15 +540,39 @@ pub(super) fn calendar(ui: &mut Ui, mut a: Rect, full: bool) {
             } else {
                 c.text
             };
-            ui.center(&d.d.to_string(), rect(q.x, q.y - 1.0, q.w, q.h - 4.0), 13.5, 600, col);
+            let lunar = lunar::convert(d);
+            let label = if let Some(l) = lunar {
+                ui.center(&d.d.to_string(), rect(q.x, q.y + 1.0, q.w, 17.0), 13.5, 600, col);
+                let sub = format!("{}/{}{}", l.day, l.month, if l.leap { "*" } else { "" });
+                ui.center(
+                    &sub,
+                    rect(q.x, q.y + 18.0, q.w, 14.0),
+                    10.5,
+                    500,
+                    if on {
+                        c.on_accent
+                    } else if full && d.m != st.day.m {
+                        c.faint
+                    } else {
+                        c.dim
+                    },
+                );
+                format!("{} · {}", long_date(d), lunar_label(l))
+            } else {
+                ui.center(&d.d.to_string(), rect(q.x, q.y - 1.0, q.w, q.h - 4.0), 13.5, 600, col);
+                long_date(d)
+            };
             let n = st.appointments(d).take(3).count();
             for k in 0..n {
-                ui.p.circle(q.cx() + (k as f32 - (n as f32 - 1.0) / 2.0) * 5.0, q.bottom() - 6.5, 1.7, if on { c.on_accent } else { c.accent });
+                ui.p.circle(q.cx() + (k as f32 - (n as f32 - 1.0) / 2.0) * 5.0, q.bottom() - 3.0, 1.5, if on { c.on_accent } else { c.accent });
             }
-            ui.spot(q, &long_date(d), 12.0, Act::Day(d)).role = Role::Radio(on);
+            ui.spot(q, &label, 12.0, Act::Day(d)).role = Role::Radio(on);
         }
     }
     a.cut_top(8.0);
+    let selected_lunar = lunar::convert(st.day);
+    let label = selected_lunar.map(lunar_label).unwrap_or_else(|| tr("Lunar dates unavailable").into());
+    ui.text(&label, a.cut_top(LUNAR_INFO).inset(4.0, 0.0), 12.5, 500, c.dim);
     let list = st.agenda(st.day);
     if list.is_empty() {
         ui.text(tr("Nothing planned"), a.cut_top(EVENT_ROW).inset(4.0, 0.0), 13.0, 400, c.dim);
@@ -554,9 +585,10 @@ pub(super) fn calendar(ui: &mut Ui, mut a: Rect, full: bool) {
         ui.p.fill(rect(r.x + 7.0, r.y + 8.0, 3.0, r.h - 16.0), 1.5, if past { c.faint } else { c.accent });
         r.cut_left(18.0);
         let when = if all_day { tr("All day").to_string() } else { clock(minutes(*start), st.h24()) };
-        ui.text(&when, r.cut_left(62.0), 12.5, 600, c.dim);
+        ui.text(&when, r.cut_left(68.0), 12.5, 600, c.dim);
         if let Some(k) = own {
-            ui.icon_button(r.cut_right(32.0).center(26.0, 26.0), g::CLOSE, tr("Delete"), Act::EventDelete(*k));
+            let label = if st.own[*k].lunar.is_some() { tr("Delete recurring reminder") } else { tr("Delete") };
+            ui.icon_button(r.cut_right(32.0).center(26.0, 26.0), g::CLOSE, label, Act::EventDelete(*k)).tip = Some(label.into());
         }
         if let Some(url) = link {
             let label = tr("Join meeting");
@@ -574,6 +606,9 @@ pub(super) fn calendar(ui: &mut Ui, mut a: Rect, full: bool) {
     a.cut_top(8.0);
     let hint = if st.day == today { tr("Add to today: lunch 13:00") } else { tr("Add to this day: lunch 13:00") };
     ui.field(a.cut_top(EVENT_ROW), Field::Agenda, hint, Some(g::ADD), 13.0);
+    if selected_lunar.is_some() {
+        ui.button(a.cut_top(LUNAR_ACTION).inset(0.0, 3.0), Some(g::CALENDAR), tr("Add lunar reminder (title above)"), Kind::Normal, Act::Open(What::Menu(Menu::Lunar(st.day))));
+    }
 }
 
 #[cfg(test)]
@@ -601,7 +636,7 @@ mod tests {
         let (st, ctx) = home();
         let before_calendar = PAD + 50.0 + 12.0 + 52.0 + 10.0 + 36.0 + 10.0 + LIST + 10.0;
         let day_grid = 34.0 + 22.0 + 5.0 * 40.0;
-        let field = size(&st, ctx).1 - before_calendar - day_grid - 8.0 - 40.0 - 8.0 - PAD;
+        let field = size(&st, ctx).1 - before_calendar - day_grid - 8.0 - LUNAR_INFO - 40.0 - 8.0 - LUNAR_ACTION - PAD;
         assert_eq!(field, 40.0);
     }
 
@@ -631,11 +666,11 @@ mod tests {
         for height in [requested.1, placed.h] {
             let total = scroll_height(&st, height - FRAME).unwrap();
             let before_calendar = MEDIA + GAP + TIMER + GAP + TABS + GAP + LIST + GAP;
-            assert_eq!(total - before_calendar, 352.0);
+            assert_eq!(total - before_calendar, 412.0);
         }
         // Even a panel that would fit before placement may need to scroll afterwards.
         st.cfg.home.media = false;
-        ctx.h = 810.0;
+        ctx.h = 870.0;
         let requested = size(&st, ctx);
         let placed = crate::layout::popover(&st, ctx, rect(30.0, 0.0, 40.0, 40.0), requested);
         assert_eq!(scroll_height(&st, requested.1 - FRAME), None);
@@ -651,8 +686,8 @@ mod tests {
             st.cfg.general.week_starts_monday = monday;
             st.day = Date::new(month.0, month.1, 15);
             for events in 0..=6 {
-                st.own = (0..events).map(|i| smooth_core::store::OwnEvent { title: format!("Event {i}"), start: st.day.at(600 + i) }).collect();
-                let fixed = 112.0 + events.clamp(1, 4) as f32 * 40.0;
+                st.own = (0..events).map(|i| smooth_core::store::OwnEvent { title: format!("Event {i}"), start: st.day.at(600 + i), lunar: None }).collect();
+                let fixed = 112.0 + LUNAR_INFO + LUNAR_ACTION + events.clamp(1, 4) as f32 * 40.0;
                 assert_eq!(calendar_height(&st, true), fixed + rows as f32 * 40.0);
                 assert_eq!(calendar_height(&st, false), fixed + 40.0);
             }

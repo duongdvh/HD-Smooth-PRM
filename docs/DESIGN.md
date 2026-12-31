@@ -117,6 +117,12 @@ not return within the time Windows allows, it would be removed without notice, s
 its idea of the held keys with the real one, since key releases disappear behind the lock screen and administrator prompts. And a release always
 goes where its press went: if Windows saw Ctrl go down and not come up, it would stay down for every program.
 
+## Presentation shortcut display
+
+The existing Presentation mode preference continues to hide private content immediately. Explicitly enabling it also starts a three-second countdown, then allows one current shortcut to appear on the pill for two seconds. The display session is not serialized and never starts merely because a saved privacy setting is enabled. The pill takes priority while active (including a detached pill for hidden Home), and clicking it stops the session; existing timers continue. No video recording is started.
+
+The existing hook checks one flag on key-down, then only accepts a non-repeating supported virtual key with Ctrl, Alt or Win held (Shift optional). Right Alt is conservatively excluded because it can be AltGr; injected events, text/IME and layout-dependent OEM keys are excluded too. No strings, disk IO, network requests or new hooks are involved. One atomic mailbox replaces the previous value and posts at most one wake-up while occupied, without changing the existing swallow/pass verdict. The UI formats the chord, clears it on timeout or disable, and only schedules ticks for the countdown and current shortcut. Game mode still releases the hook; trial mode never takes it. The keyboard legends are not a recording or history.
+
 ## Handing on the keyboard
 
 Start needs the keyboard, so its window is the one in front when something is launched from it. Windows lets a program we start take over from there,
@@ -124,6 +130,12 @@ but takes that right back at the next key, and the release of Enter is one. A br
 lie on top without the keyboard. So whoever starts something says so (`App::expect`), and the first window that is new, or that flashes because it may
 not come forward, is brought to the front by us. If the keyboard has moved on in the meantime, nothing happens. If no window comes, the keyboard
 goes back to where it was before Start.
+
+## Named work contexts
+
+Work contexts are only captured/restored on user action from Start. Their window identity is the actual AUMID or executable, independent of taskbar grouping, with title matching before assigning other windows of the same app. Each live window is used at most once. Save the normal rectangle relative to a stable monitor identity's work area plus maximize state; if that monitor is absent, fit into the primary work area. Minimized windows are restored to their normal/maximized state. The same platform movement code used for dragging handles placement, with a fresh ownership, privilege, responsiveness and fullscreen check and a bounded verification wait. No window is closed or elevated.
+
+The worker opens missing apps without command-line arguments, from the installed app index or a captured local executable path. It waits up to 12 seconds for new windows, then checks placement for up to 2 seconds; apps can constrain sizing or be single-instance. There is no periodic workspace job, no injection, and no reopening private document/tab state. The local DPAPI-protected store includes titles to disambiguate windows; the new store rejects plaintext. The result names skipped apps and counts successful placements. Optional Focus respects an active timer.
 
 ## What was copied
 
@@ -250,7 +262,7 @@ or skip a particular version. Automatic work pauses during games, presentations 
    download against the signed size and SHA-256. The verified package can wait in the user's `updates` directory.
 3. A copy of the installed program runs as a helper outside the installation directory. It checks the parent, installed version
    and signature, locks the MSI against modification and signals readiness. Closing the panel or a failed save aborts the handoff.
-4. Smooth Pro backs up its configuration, saves the timer, confirms via a pipe and exits normally. The helper waits for the app
+4. Smooth PRM backs up its configuration, saves the timer, confirms via a pipe and exits normally. The helper waits for the app
    and watchdog to release their files. It runs the system `msiexec.exe /i <package> /passive /norestart`. Windows Installer handles
    rollback. The helper records the outcome, including a requested reboot, and reopens the installed program.
 
@@ -258,7 +270,7 @@ or skip a particular version. Automatic work pauses during games, presentations 
 
 Standalone builds use the original `smooth.exe` asset and GitHub's SHA-256 digest. They replace the running copy by renaming it.
 
-1. The download goes next to the program as `smooth.new.exe`, and has to answer `--version` with `Smooth Pro x.y.z`, the version it was announced as.
+1. The download goes next to the program as `smooth.new.exe`, and has to answer `--version` with `Smooth PRM x.y.z`, the version it was announced as.
    A file for another processor, or one that a virus scanner took away, fails here, while nothing has changed yet.
 2. The program is renamed to `smooth.old.exe`, the new one to `smooth.exe`.
 3. `smooth.old.exe --handover` waits for the running copy to end, starts the new one and watches it for 20 seconds. If it ends badly or has no
@@ -278,6 +290,8 @@ In `%LOCALAPPDATA%\Smooth` (or the folder in `SMOOTH_HOME`):
 |---|---|
 | `config.toml` | settings; a wrong value falls back alone, an unreadable file is kept as `config.broken.toml` |
 | `todos.json`, `events.json`, `stash.json`, `screen.json` | your data |
+| `vietqr.dat` | last recipient BIN and account only, sealed with current-user DPAPI. No plaintext fallback. Loaded on opening the VietQR panel, which is unavailable during presentations |
+| `workspaces.json` | named window layouts, encrypted with Windows DPAPI |
 | `stash` | the pictures that were copied |
 | `taskbar.txt` | there only while the taskbar is hidden |
 | `timer.json` | there only during an update: the timer that was running |

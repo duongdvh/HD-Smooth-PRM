@@ -441,7 +441,7 @@ fn rows(l: &mut List, p: Page) {
     let cfg = &st.cfg;
     match p {
         Page::General => {
-            l.toggle(tr("Presentation mode"), tr("Hide names, previews, alerts and codes"), cfg.context.presentation, |c| c.context.presentation ^= true);
+            l.toggle(tr("Presentation mode"), tr("Hide private content; show shortcuts after a 3-second countdown"), cfg.context.presentation, |c| c.context.presentation ^= true);
             l.section(tr("Basics"));
             l.pick(tr("Language"), "", picks!(cfg.general.language, general.language; tr("Automatic") => Lang::Auto, "English" => Lang::En, "Tiếng Việt" => Lang::Vi, "Polski" => Lang::Pl));
             if !cfg.context.presentation {
@@ -811,6 +811,7 @@ fn rows(l: &mut List, p: Page) {
         Page::Privacy => {
             l.section(tr("What stays here"));
             l.note(tr("There is no account and no tracking. Notes, codes, clipboard and screen time live in one folder on this PC and are never sent anywhere."));
+            l.note(&format!("{}: {}", tr("Presentation mode"), tr("Only Ctrl, Alt or Win combinations appear. No key history is saved.")));
             l.toggle(tr("Remember what I copy"), tr("Passwords from password managers are always skipped"), cfg.feeds.clipboard, |c| c.feeds.clipboard ^= true);
             if cfg.feeds.clipboard {
                 l.pick(tr("History size"), tr("Texts and file lists"), picks!(cfg.feeds.remember, feeds.remember; "50" => 50, "150" => 150, "500" => 500));
@@ -832,7 +833,7 @@ fn rows(l: &mut List, p: Page) {
         Page::About => {
             l.section(smooth_core::APP);
             let title = format!("{} {}", tr("Version"), Version::own());
-            let detail = st.update.newer().map_or_else(|| tr("Stable releases").into(), |r| tr("Smooth Pro {} is available").replace("{}", &r.version.to_string()));
+            let detail = st.update.newer().map_or_else(|| tr("Stable releases").into(), |r| tr("Smooth PRM {} is available").replace("{}", &r.version.to_string()));
             l.button(&title, &detail, tr("Updates"), Act::Open(What::Settings(Page::Updates)));
             if cfg!(feature = "msi") {
                 l.button("MSI x64", tr("Managed by Windows Installer"), tr("Open Installed apps"), Act::Url("ms-settings:appsfeatures".into()));

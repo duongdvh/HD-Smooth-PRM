@@ -1,7 +1,7 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
   <PropertyGroup>
     <InstallerPlatform>x64</InstallerPlatform>
-    <OutputName>Smooth-Pro-$(SmoothVersion)-x64</OutputName>
+    <OutputName>Smooth-PRM-$(SmoothVersion)-x64</OutputName>
     <DefineConstants>Version=$(SmoothVersion);Payload=$(SmoothBinary)</DefineConstants>
   </PropertyGroup>
   <ItemGroup>

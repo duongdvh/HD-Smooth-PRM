@@ -26,7 +26,7 @@ pub(super) fn package_size(r: &Release) -> String {
 
 pub(super) fn paused(st: &State) -> Option<&'static str> {
     if !st.update.installable {
-        Some(tr("Open the installed copy of Smooth Pro to update"))
+        Some(tr("Open the installed copy of Smooth PRM to update"))
     } else if st.low_power() {
         Some(tr("Connect to power to resume updates"))
     } else if st.cfg.context.presentation {
@@ -48,7 +48,7 @@ fn hint(st: &State) -> Option<&'static str> {
     } else if matches!(u.stage, Stage::Fetching { .. }) {
         tr("You can install this update after the download")
     } else {
-        tr("Smooth Pro will reopen after installation")
+        tr("Smooth PRM will reopen after installation")
     })
 }
 

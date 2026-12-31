@@ -5,25 +5,27 @@
 </div>
 
 <p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
-<h1 align="center">Smooth Pro</h1>
+<h1 align="center">Smooth PRM</h1>
 <p align="center">A customizable desktop shell for Windows 11 and Windows 10 (preview).</p>
 
 ![Dark theme: quick settings, home panel and Start above the bar](docs/images/dark.jpg)
 
-Smooth Pro takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
+Smooth PRM takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
 written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account.
 
-> **Smooth Pro 1.2.2** fixes overlapping dates in Home at high display scaling and centres alerts on compact Taskbars. The x64 MSI supports Windows 11 and Windows 10 version 1909 (build 18363) or newer in preview.
-> [Download the latest x64 MSI](https://github.com/100dayvibecoding/smooth-pro/releases/latest) · [Release notes](CHANGELOG.md)
+> **Smooth PRM 1.2.2** fixes overlapping dates in Home at high display scaling and centres alerts on compact Taskbars. The x64 MSI supports Windows 11 and Windows 10 version 1909 (build 18363) or newer in preview.
+> [Smooth PRM releases](https://github.com/duongdvh/HD-Smooth-PRM/releases) · [Release notes](CHANGELOG.md)
 
-## Smooth Pro / Smooth Pro (English first)
+## About Smooth PRM
 
-Smooth Pro is a community modification of [Smooth by fursonek](https://github.com/fursonek/smooth). It keeps the original project’s native Windows shell approach and extends it with additional Taskbar layout, Home, appearance, widget, tray, browser-profile, folder, preset, context-rule and MSI installation controls.
+Smooth PRM is a community modification of [Smooth by fursonek](https://github.com/fursonek/smooth). It keeps the original project’s native Windows shell approach and extends it with additional Taskbar layout, Home, appearance, widget, tray, browser-profile, folder, preset, context-rule and MSI installation controls.
 
-**Author and maintainer:** 100dayvibecoding
+**Maintainer:** [duongdvh](https://github.com/duongdvh)
+
+**Upstream development:** [100dayvibecoding](https://github.com/100dayvibecoding/smooth-pro)
 **TikTok:** [@100dayvibecoding](https://www.tiktok.com/@100dayvibecoding)
 **Upstream source:** [github.com/fursonek/smooth](https://github.com/fursonek/smooth)
-**Modified project:** Smooth Pro, released under the applicable terms of the upstream GPL-3.0 project.
+**Modified project:** Smooth PRM, released under the applicable terms of the upstream GPL-3.0 project.
 
 
 ## Notable project updates
@@ -42,7 +44,7 @@ sides.
 Enable *Settings → Widgets → GPU* to show load, graphics memory or temperature on the bar or in Resources.
 Choose a graphics card or follow the busiest one. If the driver has no temperature reading, the bar shows load.
 
-To keep maximised windows clear of Smooth Pro, enable *General → Replace the taskbar*, set
+To keep maximised windows clear of Smooth PRM, enable *General → Replace the taskbar*, set
 *Taskbar → Hide by itself* to *Never* and turn on *Keep space for the bar*.
 
 Hover over a player on the bar to play, pause or skip tracks from its window preview. Smooth shows the controls the
@@ -60,12 +62,23 @@ notification, a volume change, a microphone or camera in use, a login code to co
 - stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program;
 - to-do list, notifications, calendar. “Dentist at 3 pm tomorrow” is enough to add an event.
 
+**Receive with VietQR.** Right-click the pill and choose **Receive with VietQR**. Enter a bank short name, code (e.g. `VCB`) or BIN from the offline list and check the bank shown. Enter the account number (up to 19 digits, including any leading zeros). Optionally enter a positive whole VND amount of up to 13 digits and an unaccented note of up to 25 printable ASCII characters.
+
+Select **Create VietQR** for the sender to scan. Leave the amount blank to let the sender enter it. The app generates the code offline and cannot verify ownership or confirm payment. Check the recipient and amount in the banking app before sending money.
+
 Turn off *Settings → Notifications → Home popups* to keep Home steady when changing volume, receiving
 notifications or login codes, or taking screenshots. You can still open Home and adjust the volume.
+
+**Presentation mode** is available from the pill's right-click menu or *Settings → General*. It turns on the existing privacy protections immediately, counts down three seconds, and shows the latest eligible Ctrl/Alt/Win shortcut on the pill for two seconds. Click the pill to stop. No key history is saved or sent, and it does not record video. Ordinary typing, Shift-only, right Alt (AltGr), repeats, injected keys and layout-dependent punctuation are excluded. Shortcut display is off at startup even if the privacy preference was saved. It pauses in Game mode and does not capture in `--try`.
 
 **What you copied** opens with <kbd>Win</kbd>+<kbd>V</kbd>: texts, links, colours, files, and pictures you can actually see.
 Type to search, arrows to choose, and <kbd>Enter</kbd> puts it right where you were typing. What you use often can be kept for good.
 Select a link to show its QR code or a picture to extract text using Windows OCR. Set the history size and automatic expiry of unpinned items in *Settings → Privacy*.
+
+**Text tools** run locally. In <kbd>Win</kbd>+<kbd>V</kbd>, right-click a text item or select **Aa** in its preview.
+Choose a command to correct Vietnamese Telex (`tieengs Vieetj` → `tiếng Việt`), remove Vietnamese accents, or change to uppercase or lowercase.
+Paste the copy with <kbd>Ctrl</kbd>+<kbd>V</kbd>. The original and its pin stay in history. The tools skip URLs, email addresses and recognised code.
+If the text is unchanged, the clipboard stays as it was.
 
 **A screenshot** flies into the pill and waits there for a few seconds. Drag it straight into a chat or a folder, or point at it for a
 closer look and draw on it. If you do nothing, it goes away by itself, and is in the list if you need it later.
@@ -75,6 +88,9 @@ closer look and draw on it. If you do nothing, it goes away by itself, and is in
 **Start and search** open with the Windows key: apps, Steam games, settings, files, sums, a few words with a meaning
 of their own (`timer 10`, `yt lo-fi`, `gh rust`), and the web. A right click on an app pins it, runs it as administrator, shows where
 its file is, or uninstalls it.
+
+**Work contexts.** Open Start and choose the Workspaces icon at the bottom, or type `Workspaces`. Choose Save workspace and enter a name, for example `save workspace Study`. In Vietnamese use `lưu bối cảnh Học tập`, in Polish `zapisz przestrzeń Nauka`. Type the saved name to restore, or choose **Open with Focus** to start the configured Focus duration (an existing timer is kept). Saving an existing name is explicitly labelled Replace workspace; Delete workspace removes the saved layout only.
+Smooth reuses matching windows, launches missing apps, and restores their relative work-area positions on each display; if a display is unavailable it uses the primary display. It never closes other windows. Elevated, fullscreen, hung, unavailable or noncompliant windows are reported as skipped. Up to 24 contexts with 64 windows each are supported. Window titles (for matching), app identity and placement are stored locally through DPAPI; document contents, browser tabs and sessions are not restored. Single-instance apps may not open enough separate windows.
 
 **Alt+Tab** shows live windows. Type to filter or press a number to jump. Hover over a window and click **×**
 to close it, or press <kbd>Delete</kbd> to close the selected window.
@@ -139,6 +155,10 @@ The language indicator follows the focused window. Select it to pick a keyboard 
 pins a running EVKey or UniKey switch if the tray has no pins yet.
 
 Click the clock or bell to see the month, agenda and notifications. The moon button quiets Smooth alerts.
+
+The calendar in Home and Win+N also displays Vietnamese lunar dates (UTC+7, offline, Gregorian dates 1901–2100). An asterisk marks a leap month; select a date for the full lunar date.
+Select a day, optionally type a title in the add-event field, then choose **Add lunar reminder (title above)** and select an annual anniversary, monthly lunar day 1 or monthly full moon (day 15). Monthly reminders include leap months, and the calendar selects the first occurrence on or after the chosen day. Annual reminders require the exact lunar day, month and leap status; years without that date are skipped. Deleting an occurrence deletes the series.
+The pill reminds once per due Vietnamese day from 08:00, while Smooth is running with notification popups enabled. Focus, Do not disturb and Presentation mode defer reminders; missed days are not replayed. Reminders are kept locally with personal events.
 Right-click the clock for the Windows notification centre. Select the far right corner to show or restore the desktop.
 
 ## Your taskbar always comes back
@@ -153,11 +173,11 @@ Replacing a part of the system is only acceptable if it can never leave you with
 
 ## Getting it
 
-Run `winver` to check your build. The `Smooth-Pro-<version>-x64.msi` installer supports Windows 11 x64 and, from Smooth Pro 1.2.1, Windows 10 x64 build 18363 or newer in preview. It installs for the current user in
-`%LOCALAPPDATA%\Programs\Smooth Pro`. Open **Smooth Pro** from Start. The package is unsigned and Windows may show
+Run `winver` to check your build. The `Smooth-PRM-<version>-x64.msi` installer supports Windows 11 x64 and, from Smooth PRM 1.2.1, Windows 10 x64 build 18363 or newer in preview. It installs for the current user in
+`%LOCALAPPDATA%\Programs\Smooth Pro`. Open **Smooth PRM** from Start. The package is unsigned and Windows may show
 a warning on first use.
 
-Enable *Settings → General → Start with Windows* to launch Smooth Pro when you sign in.
+Enable *Settings → General → Start with Windows* to launch Smooth PRM when you sign in.
 
 To build the installer locally, use [Rust](https://rustup.rs) with the x64 MSVC toolchain, the Visual Studio C++ build
 tools and the .NET 10 SDK. In PowerShell at the repository root run
@@ -173,16 +193,16 @@ To try the installed program beside the Windows taskbar, run the following in Po
 & "$env:LOCALAPPDATA\Programs\Smooth Pro\smooth.exe" --try
 ```
 
-On Windows 10, try this before starting Smooth Pro normally. The Taskbar uses Segoe UI and Segoe MDL2 Assets when newer fonts are missing. If Windows cannot enable Live glass on a display, Smooth Pro uses Wallpaper on that display. With Windows transparency turned off, it uses Solid unless you enable the wallpaper fallback in Appearance.
+On Windows 10, try this before starting Smooth PRM normally. The Taskbar uses Segoe UI and Segoe MDL2 Assets when newer fonts are missing. If Windows cannot enable Live glass on a display, Smooth PRM uses Wallpaper on that display. With Windows transparency turned off, it uses Solid unless you enable the wallpaper fallback in Appearance.
 
 Under *Settings → Updates*, choose **Check now** and **See what is new**. **Update now** downloads the MSI, checks its size,
 SHA-256 and detached signature and installs it. Closing the panel while it downloads defers installation. With optional background
-downloads enabled, choose **Install now** when ready. Smooth Pro saves a settings backup in `backups\config-before-update.toml`,
+downloads enabled, choose **Install now** when ready. Smooth PRM saves a settings backup in `backups\config-before-update.toml`,
 restores the Windows taskbar, and reopens after Windows Installer finishes. Restart Windows if the installer requests it.
 
-For a manual upgrade, quit Smooth Pro and run the newer MSI. The updater uses the accompanying `.msi.sig` file automatically.
-Use *Settings → Apps → Installed apps → Smooth Pro* to remove it. Settings, to-dos and events live in
-`%LOCALAPPDATA%\Smooth Pro` and survive upgrades and removal.
+For a manual upgrade, quit Smooth PRM and run the newer MSI. The updater uses the accompanying `.msi.sig` file automatically.
+Use *Settings → Apps → Installed apps → Smooth PRM* to remove it. Settings, to-dos and events live in
+`%LOCALAPPDATA%\Smooth PRM` and survive upgrades and removal. Existing installations continue using their previous data folder.
 
 ## What it costs
 
@@ -202,34 +222,36 @@ time at rest comes from reading the load for the islands every two seconds, and 
 
 ## Privacy
 
-There is no telemetry and no account. Smooth Pro checks GitHub for stable releases after startup and every six hours by default.
+There is no telemetry and no account. Smooth PRM checks GitHub for stable releases after startup and every six hours by default.
 Turn off automatic checks under *Settings → Updates*. GitHub receives your network address and the app name and version.
 Other network features depend on what you enable.
 
 | | |
 |---|---|
-| New versions | A public request for the latest release and, when downloading, its assets on [GitHub](https://github.com/100dayvibecoding/smooth-pro/releases) |
+| New versions | A public request for the latest release and, when downloading, its assets on [GitHub](https://github.com/duongdvh/HD-Smooth-PRM/releases) |
 | Weather | what you type to find your town, then its coordinates, to [Open-Meteo](https://open-meteo.com) |
 | GitHub activity | your public contributions page, once you enter a user name |
 | Calendars | the HTTPS calendar addresses you add. Local `.ics` files are read on the PC |
 | AI plan limits | the `https://` addresses you add, plus Google quota checks through `agy` if you enable Antigravity |
 
+Creating a VietQR code saves only the latest bank BIN and account number in `vietqr.dat`, encrypted with Windows DPAPI for the current user. Closing the panel clears the amount and note. Choose **Forget account** to delete the saved details. Presentation mode hides the command and closes an open VietQR panel. Anyone who sees the QR code can read the transfer details.
+
 Login codes are found in local notifications. Clipboard history can be switched off and skips items marked private by password managers.
-Smooth Pro uses Windows DPAPI for the current Windows account to encrypt the history list and new clipboard pictures on disk.
+Smooth PRM uses Windows DPAPI for the current Windows account to encrypt the history list and new clipboard pictures on disk.
 Existing history is migrated automatically. Older PNGs stay readable. Opening, editing, revealing or dragging a picture as a file
 leaves a regular PNG on disk so other apps can keep using it.
 
-Smooth Pro reads T3 Code and Codex limits from local files. After you connect Claude Code, it reads the status line
+Smooth PRM reads T3 Code and Codex limits from local files. After you connect Claude Code, it reads the status line
 and checks for a recent local `/usage` report for the signed-in account. For optional Antigravity checks, the CLI
-handles sign-in and Smooth Pro keeps the latest quota reading in memory.
+handles sign-in and Smooth PRM keeps the latest quota reading in memory.
 The pictures of people in notifications come from the list of notifications Windows keeps.
 
 ## Limits from anywhere
 
 For **Claude Code**, choose *Settings → AI limits → Claude Code → Connect*. The status line can supply the five-hour
 and seven-day limits after your first response. To check sooner, run `/usage` inside Claude Code in a terminal, then
-choose *Refresh* in Smooth Pro. This rereads local data. Claude Code needs to report percentages for your plan.
-If Smooth Pro moved, choose *Reconnect* to update the command. An existing custom status line still receives its
+choose *Refresh* in Smooth PRM. This rereads local data. Claude Code needs to report percentages for your plan.
+If Smooth PRM moved, choose *Reconnect* to update the command. An existing custom status line still receives its
 original input. [Claude Code status line](https://code.claude.com/docs/en/statusline)
 
 For **Antigravity**, sign in to the Antigravity CLI (`agy` 1.4.8 or later) and enable *Settings → AI limits → Antigravity*.

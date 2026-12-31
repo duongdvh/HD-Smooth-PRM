@@ -12,6 +12,7 @@ pub mod switcher;
 pub mod system_tray;
 pub mod tray;
 pub mod update;
+pub mod vietqr;
 pub mod welcome;
 pub mod widgets;
 
@@ -62,6 +63,7 @@ pub fn title(st: &State, w: &What) -> String {
         What::Start => tr("Start").into(),
         What::Code => tr("Login code").into(),
         What::Clips => tr("Clipboard").into(),
+        What::VietQr => tr("Receive with VietQR").into(),
         What::Shot => tr("Screenshot").into(),
         What::Update => tr("New version").into(),
         What::Quick(_) => tr("Quick settings").into(),
@@ -103,6 +105,7 @@ pub fn topics(st: &State, w: &What) -> u32 {
         What::Home => MEDIA | PLAYERS | TIMER | NOTES | ICONS | AGENDA | CLOCK | LISTS | EDIT | VIEW | UPDATE,
         What::Start => SEARCH | ICONS | APPS | EDIT | VIEW,
         What::Code => PILL | VIEW,
+        What::VietQr => EDIT | VIEW,
         What::Clips => LISTS | ICONS | EDIT | VIEW | CLOCK,
         What::Shot => PILL | LISTS | ICONS | VIEW,
         What::Update => UPDATE | VIEW | POWER,
@@ -194,6 +197,7 @@ pub fn size(st: &State, sh: &Shared, ctx: Ctx, w: &What) -> (f32, f32) {
         What::Start => start::size(st, ctx),
         What::Code => bar::CODE_SIZE,
         What::Clips => clips::size(ctx),
+        What::VietQr => vietqr::size(ctx),
         What::Shot => clips::shot_size(st),
         What::Update => update::size(st, sh, ctx),
         What::Switcher => switcher::size(st, ctx),
@@ -251,6 +255,7 @@ pub fn draw(ui: &mut Ui, w: &What) {
         What::Start => start::draw(ui),
         What::Code => bar::code(ui),
         What::Clips => clips::draw(ui),
+        What::VietQr => vietqr::draw(ui),
         What::Shot => clips::shot(ui),
         What::Update => update::draw(ui),
         What::Switcher => switcher::draw(ui),

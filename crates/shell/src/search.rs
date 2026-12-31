@@ -133,6 +133,29 @@ pub fn results(st: &State, query: &str) -> Vec<Hit> {
         return vec![];
     }
     let mut v = vec![];
+    // Localized commands keep the original spelling of the context's name.
+    let prefixes = ["Save workspace", "Lưu bối cảnh", "Zapisz przestrzeń"];
+    let name = prefixes.into_iter().find_map(|prefix| smooth_core::workspace::save_name(q, prefix));
+    if let Some(name) = name {
+        let exists = st.workspaces.iter().any(|c| search::plain(&c.name) == search::plain(&name));
+        let label = if exists { tr("Replace workspace") } else { tr("Save workspace") };
+        v.push(hit(&format!("{label}: {name}"), tr("Save open windows and positions"), IconRef::Glyph(g::APPS), tr("Command"), Act::SaveWorkspace(name), 1200));
+    }
+    let all_workspaces = ["Workspaces", "Bối cảnh", "Bối cảnh làm việc", "Przestrzenie", "Przestrzenie robocze"].into_iter().any(|s| search::plain(s) == search::plain(q));
+    if all_workspaces || prefixes.into_iter().any(|s| search::plain(s) == search::plain(q)) {
+        v.push(hit(tr("Save workspace"), tr("Type a workspace name"), IconRef::Glyph(g::ADD), tr("Command"), Act::WorkspaceSearch(true), 1050));
+    }
+    for c in &st.workspaces {
+        let exact = search::plain(q) == search::plain(&c.name);
+        let score = if all_workspaces || exact { Some(1100) } else { search::score_exact(q, &c.name).map(|s| s + 30) };
+        if let Some(score) = score {
+            let detail =
+                if let Some((_, report)) = st.workspace_report.as_ref().filter(|(name, _)| name == &c.name) { report.clone() } else { format!("{}: {}", tr("Saved windows"), c.windows.len()) };
+            let mut h = hit(&c.name, &detail, IconRef::Glyph(g::APPS), tr("Workspace"), Act::RestoreWorkspace(c.name.clone(), false), score);
+            h.more = vec![(g::FOCUS, tr("Open with Focus"), Act::RestoreWorkspace(c.name.clone(), true)), (g::DELETE, tr("Delete workspace"), Act::DeleteWorkspace(c.name.clone()))];
+            v.push(h);
+        }
+    }
     let comma = smooth_platform::util::decimal_comma();
     if let Some(x) = calc::eval(q, comma, comma && smooth_platform::util::thousand_points()) {
         let s = calc::show(x, comma);
@@ -244,6 +267,22 @@ mod tests {
         st.apps = ["Notepad", "Notion", "Steam", "Calculator"].iter().map(|n| smooth_platform::apps::App { id: n.to_lowercase(), name: n.to_string(), ..Default::default() }).collect();
         st
     }
+    #[test]
+    fn workspace_search_has_explicit_save_restore_focus_and_delete() {
+        let mut st = state();
+        st.workspaces.push(smooth_core::workspace::Context { name: "Học tập".into(), windows: vec![] });
+        for query in ["hoc tap", "Workspaces", "Bối cảnh"] {
+            let found = results(&st, query);
+            assert!(matches!(&found[0].act, Act::RestoreWorkspace(name, false) if name == "Học tập"));
+            assert!(found[0].more.iter().any(|(_, _, a)| matches!(a, Act::RestoreWorkspace(name, true) if name == "Học tập")));
+            assert!(found[0].more.iter().any(|(_, _, a)| matches!(a, Act::DeleteWorkspace(name) if name == "Học tập")));
+        }
+        for query in ["save workspace Học tập", "luu boi canh Học tập", "zapisz przestrzeń Học tập"] {
+            assert!(matches!(&results(&st, query)[0].act, Act::SaveWorkspace(name) if name == "Học tập"));
+        }
+        assert!(!results(&st, "save workspace").iter().any(|h| matches!(&h.act, Act::SaveWorkspace(_))));
+    }
+
     #[test]
     fn system_tools_are_found_by_name_and_file_only_once() {
         let mut st = state();

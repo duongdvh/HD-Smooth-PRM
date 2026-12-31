@@ -25,8 +25,10 @@ mod take;
 mod ui;
 mod uia;
 mod update;
+mod vietqr;
 mod views;
 mod win;
+mod workspace;
 
 use smooth_platform::{taskbar, util};
 use std::time::{Duration, Instant};

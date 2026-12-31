@@ -253,6 +253,8 @@ fn closer(ui: &mut Ui, i: &StashItem, a: Rect) {
                 more.push((g::GLOBE, tr("Open link"), Act::Url(link.into())));
                 let label = if st.qr.as_ref().is_some_and(|(id, _)| *id == i.id) { tr("Hide QR code") } else { tr("QR code") };
                 more.push((g::QR, label, Act::ShowQr(i.id)));
+            } else if i.text_for_tools().is_some() {
+                more.push((g::TEXT, tr("Text tools"), Act::Open(What::Menu(Menu::Stash(i.id)))));
             }
         }
         StashKind::Code { .. } => {}
@@ -343,7 +345,7 @@ fn closer(ui: &mut Ui, i: &StashItem, a: Rect) {
     }
 }
 /// A QR code, dark on light in every look: some cameras want it that way.
-fn squares(ui: &Ui, q: &smooth_core::qr::Code, a: Rect) {
+pub(super) fn squares(ui: &Ui, q: &smooth_core::qr::Code, a: Rect) {
     use smooth_core::color::Color;
     // With the empty edge that belongs to it.
     // Snap the module size and origin to whole physical pixels on fractional-DPI monitors.

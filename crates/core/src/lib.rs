@@ -16,6 +16,7 @@ pub mod i18n;
 pub mod ics;
 pub mod layout;
 pub mod looks;
+pub mod lunar;
 pub mod preset;
 pub mod qr;
 pub mod quickadd;
@@ -24,6 +25,7 @@ pub mod removal;
 pub mod sampling;
 pub mod search;
 pub mod secrets;
+pub mod shortcut;
 pub mod start;
 pub mod stash;
 pub mod store;
@@ -32,8 +34,9 @@ pub mod toast;
 pub mod tray;
 pub mod tray_menu;
 pub mod usage;
+pub mod workspace;
 
 pub use smooth_shapes::{color, geom, rect, Rect};
 
 /// The one place the product name lives.
-pub const APP: &str = "Smooth Pro";
+pub const APP: &str = "Smooth PRM";

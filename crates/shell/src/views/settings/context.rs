@@ -5,7 +5,8 @@ pub(super) fn rows(l: &mut List) {
     let st = l.ui.st;
     let cfg = &st.cfg;
     let r = &cfg.context;
-    l.toggle(tr("Presentation mode"), tr("Hide names, previews, alerts and codes"), r.presentation, |c| c.context.presentation ^= true);
+    l.toggle(tr("Presentation mode"), tr("Hide private content; show shortcuts after a 3-second countdown"), r.presentation, |c| c.context.presentation ^= true);
+    l.note(tr("Only Ctrl, Alt or Win combinations appear. No key history is saved."));
     if !r.presentation {
         l.button(tr("Presentation mode"), "15 s", tr("Preview"), Command::TestPresentation.into());
     }

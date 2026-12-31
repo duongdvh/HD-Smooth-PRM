@@ -8,9 +8,10 @@ use crate::views::topic;
 use smooth_core::config::{ClickAction, Island};
 use smooth_core::edit::TextBox;
 use smooth_core::i18n::tr;
+use smooth_core::lunar::{self, Repeat};
 use smooth_core::removal::Remove;
 use smooth_core::stash::StashKind;
-use smooth_core::store::{OwnEvent, Todo};
+use smooth_core::store::{LunarReminder, OwnEvent, Todo};
 use smooth_core::toast::Click;
 use smooth_core::{quickadd, Rect};
 use smooth_platform::{apps, audio, clipboard, media, net, notify, power, taskbar, tray, util, wallpaper, wins};
@@ -88,6 +89,15 @@ impl App {
             Act::App(id) => self.app(&id, at.monitor),
             Act::Windows(id) => self.open(What::Windows(id), Some(at.monitor), Some(at.from)),
             Act::Launch(id) => self.launch(id, false),
+            Act::WorkspaceSearch(save) => {
+                let q = if save { format!("{} ", tr("Save workspace")) } else { tr("Workspaces").into() };
+                self.st.drafts.insert(Field::Search, TextBox::new(&q));
+                self.set_field(Some(Field::Search));
+                self.edited(Field::Search);
+            }
+            Act::SaveWorkspace(name) => self.save_workspace(name),
+            Act::RestoreWorkspace(name, focus) => self.restore_workspace(name, focus),
+            Act::DeleteWorkspace(name) => self.delete_workspace(name),
             Act::Admin(id) => self.launch(id, true),
             Act::NewWindow(id) => self.launch(id, false),
             Act::EditButton(id) => {
@@ -209,6 +219,7 @@ impl App {
             }
             Act::Paste(id) => self.paste(id),
             Act::StashCopy(id) => self.copy_item(id),
+            Act::CopyText(id, tool) => self.copy_text(id, tool),
             Act::ReadImage(id) => {
                 if self.st.reading_image {
                     return;
@@ -224,6 +235,7 @@ impl App {
                     link.send(jobs::Msg::ReadImage(sequence, text));
                 });
             }
+            Act::VietQr(command) => self.vietqr(command),
             Act::ShowQr(id) => {
                 if self.st.qr.as_ref().is_some_and(|(item, _)| *item == id) {
                     self.st.qr = None;
@@ -318,6 +330,33 @@ impl App {
                     self.reveal = self.st.month;
                 }
                 self.dirty |= topic::VIEW;
+            }
+            Act::ShowLunarDay(day) => {
+                self.st.toast = None;
+                self.open(What::Calendar, Some(at.monitor), None);
+                self.st.day = day;
+                self.dirty |= topic::VIEW | topic::NOTES;
+            }
+            Act::AddLunar(day, repeat) => {
+                let title = self.st.draft(Field::Agenda).trim().to_string();
+                let Some(first) = repeat.first_from_selection(day) else { return };
+                let title = if title.is_empty() {
+                    tr(match repeat {
+                        Repeat::Yearly { .. } => "Lunar anniversary",
+                        Repeat::Monthly { day: 1 } => "Lunar day 1",
+                        Repeat::Monthly { .. } => "Full moon",
+                    })
+                    .to_string()
+                } else {
+                    title
+                };
+                self.st.own.push(OwnEvent { title, start: first.at(0), lunar: Some(LunarReminder { repeat, last_notice: None }) });
+                self.st.day = first;
+                self.st.drafts.insert(Field::Agenda, TextBox::default());
+                self.set_field(None);
+                self.events_changed();
+                self.dirty |= topic::VIEW | topic::EDIT;
+                self.reveal = self.panel() == Some(&What::Home);
             }
             Act::EventDelete(i) => {
                 if i < self.st.own.len() {
@@ -624,7 +663,7 @@ impl App {
             apps::launch(&target, admin);
         });
     }
-    fn timer(&mut self, secs: i64, focus: bool) {
+    pub(crate) fn timer(&mut self, secs: i64, focus: bool) {
         self.st.timer = Some(Timer { total: secs, ends: Instant::now() + Duration::from_secs(secs.max(1) as u64), paused: None, focus });
         self.timer_changed();
         if self.panel() == Some(&What::Start) {
@@ -671,6 +710,20 @@ impl App {
         self.dirty |= topic::AGENDA;
     }
 
+    pub fn check_lunar_reminders(&mut self, utc: i64) {
+        if self.run.hands_off || matches!(self.st.pill(), Pill::Toast | Pill::Volume | Pill::Shot | Pill::Code) {
+            return;
+        }
+        let due = self.st.lunar_notices(utc);
+        if !due.is_empty() {
+            self.events_changed();
+            self.say(tr("Lunar reminders"), &due.join(" · "));
+            if let Some(toast) = &mut self.st.toast {
+                toast.to = To::Lunar(lunar::vietnam_day(utc));
+            }
+        }
+    }
+
     /// Enter in a field, or the button next to it.
     pub fn submit(&mut self, f: Field) {
         let text = self.st.draft(f).trim().to_string();
@@ -705,7 +758,7 @@ impl App {
                         self.todos_changed();
                     }
                     (_, m) => {
-                        self.st.own.push(OwnEvent { title: e.title, start: day.at(m.unwrap_or(0)) });
+                        self.st.own.push(OwnEvent { title: e.title, start: day.at(m.unwrap_or(0)), lunar: None });
                         self.events_changed();
                         if f == Field::Todo {
                             self.st.day = day;
@@ -721,6 +774,10 @@ impl App {
                     self.timer(s, false);
                 }
             }
+            Field::Bank => self.set_field(Some(Field::Account)),
+            Field::Account => self.set_field(Some(Field::Amount)),
+            Field::Amount => self.set_field(Some(Field::TransferNote)),
+            Field::TransferNote => self.vietqr(crate::vietqr::Command::Generate),
             Field::WifiPassword => {
                 if let Some(ssid) = self.st.wifi_ask.take() {
                     let _ = self.to.net.send(net::Cmd::Connect(ssid, Some(self.st.draft(f).to_string())));
@@ -884,6 +941,6 @@ impl App {
         let today = self.st.today();
         self.st.todos.retain(|t| !(t.done && t.day < today));
         let old = self.st.now - 90 * 86400;
-        self.st.own.retain(|e| e.start > old);
+        self.st.own.retain(|e| e.lunar.is_some() || e.start > old);
     }
 }

@@ -5,7 +5,7 @@ use serde_json::Value;
 use std::fmt;
 
 /// Where releases come from.
-pub const REPO: &str = "100dayvibecoding/smooth-pro";
+pub const REPO: &str = "duongdvh/HD-Smooth-PRM";
 /// The file of a release that is the program.
 const FILE: &str = "smooth.exe";
 /// Nothing this program has a reason to be bigger than.
@@ -26,11 +26,11 @@ impl Version {
         Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_default()
     }
     pub fn installer(self) -> String {
-        format!("Smooth-Pro-{self}-x64.msi")
+        format!("Smooth-PRM-{self}-x64.msi")
     }
     /// Matched byte-for-byte by installer/sign-update.ps1, including the final LF.
     pub fn manifest(self, size: u64, digest: &str) -> String {
-        format!("Smooth Pro update v1\n{REPO}\nv{self}\n{}\n{size}\n{digest}\n", self.installer())
+        format!("Smooth PRM update v1\n{REPO}\nv{self}\n{}\n{size}\n{digest}\n", self.installer())
     }
 }
 impl fmt::Display for Version {
@@ -240,12 +240,12 @@ mod tests {
 
     fn answer(change: impl Fn(&mut Value)) -> Option<Release> {
         let mut v = serde_json::json!({
-            "tag_name": "v0.3.0", "draft": false, "prerelease": false, "html_url": "https://github.com/100dayvibecoding/smooth-pro/releases/tag/v0.3.0",
+            "tag_name": "v0.3.0", "draft": false, "prerelease": false, "html_url": "https://github.com/duongdvh/HD-Smooth-PRM/releases/tag/v0.3.0",
             "body": "## New\r\n\r\n- **Updates** from the [program](https://x.y/z) itself,\r\n  with `notes`\r\n* Second\r\n\r\nThanks!\r\n",
             "assets": [{
                 "name": "smooth.exe", "size": 3000000, "digest": "sha256:BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD",
-                "url": "https://api.github.com/repos/100dayvibecoding/smooth-pro/releases/assets/1",
-                "browser_download_url": "https://github.com/100dayvibecoding/smooth-pro/releases/download/v0.3.0/smooth.exe",
+                "url": "https://api.github.com/repos/duongdvh/HD-Smooth-PRM/releases/assets/1",
+                "browser_download_url": "https://github.com/duongdvh/HD-Smooth-PRM/releases/download/v0.3.0/smooth.exe",
             }],
         });
         change(&mut v);
@@ -333,7 +333,7 @@ mod tests {
             ("/assets/0/size", 0.into()),
             ("/assets/0/size", (LARGEST + 1).into()),
             ("/assets/0/state", "new".into()),
-            ("/assets/0/name", "Smooth-Pro-1.1.1-arm64.msi".into()),
+            ("/assets/0/name", "Smooth-PRM-1.1.1-arm64.msi".into()),
             ("/assets/0/digest", Value::Null),
             ("/assets/0/digest", format!("sha256:{}", "g".repeat(64)).into()),
             ("/assets/0/browser_download_url", format!("https://github.com/{REPO}/releases/download/v1.1.0/{}", TARGET.installer()).into()),

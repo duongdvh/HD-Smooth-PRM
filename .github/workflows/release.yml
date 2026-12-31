@@ -41,12 +41,12 @@ jobs:
       - name: Verify with the updater in this build
         shell: pwsh
         run: |
-          $package = "out\Smooth-Pro-$($env:TAG.Substring(1))-x64.msi"
+          $package = "out\Smooth-PRM-$($env:TAG.Substring(1))-x64.msi"
           & .\target\release\smooth.exe --verify-update $package | Out-Host
           if ($LASTEXITCODE -ne 0) { throw 'Update signature verification failed.' }
       - name: Publish installer and detached signature
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          package="out/Smooth-Pro-${TAG#v}-x64.msi"
-          gh release create "$TAG" "$package" "$package.sig" --verify-tag --title "Smooth Pro ${TAG#v}" --notes-file notes.md
+          package="out/Smooth-PRM-${TAG#v}-x64.msi"
+          gh release create "$TAG" "$package" "$package.sig" --verify-tag --title "Smooth PRM ${TAG#v}" --notes-file notes.md

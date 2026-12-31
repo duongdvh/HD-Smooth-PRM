@@ -211,6 +211,22 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
                 What::Menu(Menu::Tile(Island::Disk))
             }
         }
+        "menu-pill" | "menu-pill-private" => {
+            st.cfg.context.presentation = name == "menu-pill-private";
+            What::Menu(Menu::Tile(Island::Pill))
+        }
+        "vietqr-empty" => What::VietQr,
+        "vietqr" | "vietqr-code" | "vietqr-hidden" => {
+            for (field, value) in [(Field::Bank, "VCB"), (Field::Account, "0001234567"), (Field::Amount, "150000"), (Field::TransferNote, "TEST QR 02")] {
+                st.drafts.insert(field, TextBox::new(value));
+            }
+            st.vietqr.saved = true;
+            if name != "vietqr" {
+                st.generate_vietqr(None).ok()?;
+                st.cfg.context.presentation = name == "vietqr-hidden";
+            }
+            What::VietQr
+        }
         "home" => What::Home,
         "month" => {
             st.month = true;
@@ -278,6 +294,18 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
             }
             What::Start
         }
+        "workspace" | "workspace-save" => {
+            st.workspaces = vec![smooth_core::workspace::Context {
+                name: "Studio".into(),
+                windows: vec![smooth_core::workspace::Window { app: "id:Test".into(), title: "Test".into(), screen: "display".into(), area: [0., 0., 0.5, 1.], maximized: false }],
+            }];
+            let q = if name == "workspace-save" { format!("{} Studio", tr("Save workspace")) } else { "Studio".into() };
+            st.drafts.insert(Field::Search, TextBox::new(&q));
+            st.field = Some(Field::Search);
+            st.results = crate::search::results(st, &q);
+            st.selected = 0;
+            What::Start
+        }
         "search" => {
             st.drafts.insert(Field::Search, TextBox::new("no"));
             st.field = Some(Field::Search);
@@ -293,6 +321,10 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
                 _ => {}
             }
             What::Update
+        }
+        "clips-text-menu" => {
+            st.stash.push(StashKind::Text("tieengs Vieetj".into()), st.now, None);
+            What::Menu(Menu::Stash(st.stash.items[0].id))
         }
         "clips" | "clips-qr" | "clips-pictures" | "clips-search" | "clips-empty" | "shot" | "pill-shot" => {
             copy(st);
@@ -379,6 +411,14 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
         "carried" => What::Carried(61),
         "quick" => What::Quick(Quick::Main),
         "calendar" => What::Calendar,
+        "lunar-home" | "lunar-calendar" | "lunar-menu" => {
+            demo_lunar(st);
+            match name {
+                "lunar-home" => What::Home,
+                "lunar-menu" => What::Menu(Menu::Lunar(st.day)),
+                _ => What::Calendar,
+            }
+        }
         "keyboard" => What::Keyboard,
         "tray-overflow" | "tray-quick" | "tray-pins" | "tray-bar" | "tray-open" => {
             demo_tray(st, !matches!(name, "tray-open" | "tray-overflow"));
@@ -431,6 +471,15 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
                     "agents" => st.agents = Some(vec![agent("Dark theme for the settings", Phase::Working), agent("Release notes", Phase::Working)]),
                     "code" => {}
                     "volume" => st.volume_until = Some(soon),
+                    "presentation" | "presentation-countdown" | "presentation-shortcut" => {
+                        st.cfg.context.presentation = true;
+                        st.presentation_session = true;
+                        if mode == "presentation-countdown" {
+                            st.presentation_countdown = Some(Instant::now() + Duration::from_secs(3));
+                        } else if mode == "presentation-shortcut" {
+                            st.presentation_shortcut = Some("Ctrl + Shift + S".into());
+                        }
+                    }
                     "timer" => st.timer = Some(Timer { total: 1500, ends: Instant::now() + Duration::from_secs(1112), paused: None, focus: true }),
                     _ => {}
                 }
@@ -733,6 +782,20 @@ fn paint(gfx: &Rc<Gfx>, st: &State, list: &[What], scale: f32) -> Result<(u32, u
     Ok((pw, ph, px))
 }
 
+fn demo_lunar(st: &mut State) {
+    use smooth_core::lunar::Repeat;
+    use smooth_core::store::LunarReminder;
+    let day = Date::new(2025, 7, 25);
+    st.now = day.at(480);
+    st.day = day;
+    st.month = true;
+    st.calendar_month = true;
+    st.cfg.home.calendar = true;
+    st.cfg.home.media = false;
+    st.events.clear();
+    st.own = vec![OwnEvent { title: tr("Lunar day 1").into(), start: day.at(0), lunar: Some(LunarReminder { repeat: Repeat::Monthly { day: 1 }, last_notice: None }) }];
+}
+
 fn demo_tray(st: &mut State, multiple_pins: bool) {
     for (id, label) in [
         ("Microsoft.Windows.Explorer", "Explorer"),
@@ -943,7 +1006,7 @@ fn demo(dark: bool, wall: Option<&str>, accent: Option<Color>) -> State {
     let ev = |t: &str, place: &str, d: i64, m: i64, len: i64| Event { title: t.into(), place: place.into(), start: day.add(d).at(m), end: day.add(d).at(m + len), all_day: false, link: None };
     st.events = vec![ev("Design review", "Small room", 0, 990, 45), ev("Dinner with Ola", "", 0, 1140, 90), ev("Dentist", "", 2, 600, 30), ev("Release day", "", 4, 540, 60)];
     st.events[0].link = Some("https://meet.google.com/abc-defg-hij".into());
-    st.own = vec![OwnEvent { title: "Call the bank".into(), start: day.at(17 * 60 + 30) }];
+    st.own = vec![OwnEvent { title: "Call the bank".into(), start: day.at(17 * 60 + 30), lunar: None }];
     st.weather = Some(Weather {
         temp: 17.0,
         feels: 15.4,

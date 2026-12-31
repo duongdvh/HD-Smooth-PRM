@@ -9,10 +9,10 @@ try {
     if ((rustc -vV) -notcontains 'host: x86_64-pc-windows-msvc') { throw 'Use the x64 Windows MSVC toolchain.' }
 
     cargo build --release --locked -p smooth-shell --features msi
-    if ($LASTEXITCODE -ne 0) { throw 'Smooth Pro failed to build.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Smooth PRM failed to build.' }
     $exe = Join-Path $metadata.target_directory 'release\smooth.exe'
     $reported = & $exe --version | Out-String
-    if ($LASTEXITCODE -ne 0 -or $reported.Trim() -ne "Smooth Pro $version") { throw 'Unexpected Smooth Pro version.' }
+    if ($LASTEXITCODE -ne 0 -or $reported.Trim() -ne "Smooth PRM $version") { throw 'Unexpected Smooth PRM version.' }
 
     # The license presented by Windows Installer always comes from the working tree.
     New-Item -Type Directory -Force -Path installer\obj, out | Out-Null
@@ -21,7 +21,7 @@ try {
     [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'installer\obj\License.rtf'), $rtf, [Text.Encoding]::ASCII)
     dotnet build installer\Smooth.wixproj --no-incremental -c Release "-p:SmoothVersion=$version" "-p:SmoothBinary=$exe" --output "$PSScriptRoot\installer\bin\release"
     if ($LASTEXITCODE -ne 0) { throw 'WiX failed to build the MSI.' }
-    $package = "Smooth-Pro-$version-x64.msi"
+    $package = "Smooth-PRM-$version-x64.msi"
     # Rebuilding an MSI invalidates its previous detached signature.
     if (Test-Path -LiteralPath "out\$package.sig") { Remove-Item -LiteralPath "out\$package.sig" }
     Copy-Item -LiteralPath "installer\bin\release\$package" -Destination "out\$package"

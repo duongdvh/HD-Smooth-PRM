@@ -45,6 +45,7 @@ pub enum Tick {
     Stats,
     /// Something the pill shows has run out.
     Pill,
+    Presentation,
     Windows,
     /// Is anything covering a screen?
     Look,
@@ -268,6 +269,7 @@ impl App {
             st.keyboards.refresh(wins::foreground(), true);
         }
         st.todos = store::load(&file("todos.json"));
+        st.workspaces = store::load_with(&file("workspaces.json"), os::vault::unseal_required);
         st.own = store::load(&file("events.json"));
         let stash = file("stash.json");
         st.stash = store::load_with(&stash, os::vault::unseal);
@@ -639,6 +641,7 @@ impl App {
                 }
                 self.screen_time();
                 self.expire_clips();
+                self.check_lunar_reminders(util::now());
                 self.after(Tick::Minute, (60 - self.st.now.rem_euclid(60)) as u64 * 1000 + 20);
             }
             Tick::Second => {
@@ -666,6 +669,19 @@ impl App {
                 }
                 self.shot_expires();
                 self.dirty |= topic::PILL | topic::NOTES;
+            }
+            Tick::Presentation => {
+                if let Some(end) = self.st.presentation_countdown {
+                    if end > Instant::now() {
+                        self.after(Tick::Presentation, 1000);
+                    } else {
+                        self.st.presentation_countdown = None;
+                        self.take_keys();
+                    }
+                } else {
+                    self.st.presentation_shortcut = None;
+                }
+                self.dirty |= topic::PILL;
             }
             Tick::Paste => self.go_on_pasting(),
             Tick::Land => self.land(),
@@ -1025,6 +1041,7 @@ impl App {
         let st = &mut self.st;
         match m {
             Msg::Key(k) => self.key(k),
+            Msg::Workspace(answer) => self.workspace_answer(answer),
             Msg::Players(players) => {
                 st.players = players;
                 self.dirty |= topic::PLAYERS;
@@ -1483,7 +1500,9 @@ impl App {
         // The list of Windows does the job when ours has nothing to show.
         let clips = g.clips_key && self.st.cfg.feeds.clipboard;
         keys::CLIPS.store(on && clips, Relaxed);
-        if on && !self.game && (g.win_key || g.alt_tab || g.media_keys || clips) {
+        let presentation = on && !self.game && self.st.cfg.context.presentation && self.st.presentation_session && self.st.presentation_countdown.is_none();
+        keys::presentation(presentation);
+        if on && !self.game && (g.win_key || g.alt_tab || g.media_keys || clips || presentation) {
             keys::start(self.link.post(Msg::Key));
         } else {
             keys::stop();
@@ -1613,7 +1632,7 @@ impl App {
         self.apps_again = vec![10_000, 4000];
         self.later(Tick::Apps, ms);
     }
-    fn refresh_search(&mut self) {
+    pub(crate) fn refresh_search(&mut self) {
         if self.panel() != Some(&What::Start) {
             return;
         }
@@ -1732,6 +1751,8 @@ impl App {
             if game {
                 self.close(false);
                 self.pause_game_work();
+                self.st.presentation_shortcut = None;
+                self.dirty |= topic::PILL;
                 keys::stop();
             } else {
                 self.take_keys();
@@ -1908,6 +1929,12 @@ impl App {
 
     /// Open a panel. `from`: what it belongs to; found out when not given.
     pub fn open(&mut self, what: What, monitor: Option<isize>, from: Option<Rect>) {
+        if what == What::VietQr && self.st.cfg.context.presentation {
+            return;
+        }
+        if self.panel() == Some(&What::VietQr) && what != What::VietQr {
+            self.st.clear_vietqr();
+        }
         if what != What::Update {
             self.st.update.defer_install();
         }
@@ -1983,6 +2010,10 @@ impl App {
     }
     /// Open by pointing: no keyboard, and it leaves with the pointer.
     pub fn open_soft(&mut self, what: What, monitor: isize, from: Rect) {
+        if self.panel() == Some(&What::VietQr) {
+            self.set_field(None);
+            self.st.clear_vietqr();
+        }
         self.shown.panel = Some(Panel { what, monitor, from });
         self.shown.tip = None;
         self.soft = true;
@@ -2005,6 +2036,7 @@ impl App {
                 }
             }
             What::Clips => self.open_clips(),
+            What::VietQr => self.open_vietqr(),
             What::Overflow => tray::refresh(),
             What::Keyboard => self.refresh_keyboard(true),
             What::Calendar | What::Home => {
@@ -2082,6 +2114,9 @@ impl App {
         self.shown.tip = None;
         let Some(p) = self.shown.panel.take() else { return };
         self.set_field(None);
+        if p.what == What::VietQr {
+            self.st.clear_vietqr();
+        }
         self.cancel_design();
         self.st.drafts.remove(&Field::FindSetting);
         self.st.editor.highlight = None;
@@ -2532,7 +2567,7 @@ impl App {
         if (looking || !self.game && self.st.update_notifications()) && self.st.update.memory.tell(v) {
             let _ = store::save(&crate::update::memory_file(), &self.st.update.memory);
             if !looking {
-                self.say_update(&tr("Smooth Pro {} is available").replace("{}", &v.to_string()), tr("Click to see what is new"));
+                self.say_update(&tr("Smooth PRM {} is available").replace("{}", &v.to_string()), tr("Click to see what is new"));
             }
         }
         if cfg!(feature = "msi") && self.st.cfg.general.updates && self.st.cfg.general.download_updates && !self.st.update.cached && self.st.update.installable {
@@ -2707,6 +2742,17 @@ impl App {
             self.after(Tick::Look, 0);
         }
         if was.context.presentation != now.context.presentation {
+            if now.context.presentation && self.panel() == Some(&What::VietQr) {
+                self.close(false);
+            }
+            self.st.presentation_session = now.context.presentation;
+            self.st.presentation_countdown = now.context.presentation.then(|| Instant::now() + Duration::from_secs(3));
+            self.st.presentation_shortcut = None;
+            self.cancel(Tick::Presentation);
+            if now.context.presentation {
+                self.after(Tick::Presentation, 1000);
+            }
+            self.take_keys();
             self.st.toast = None;
             self.st.code = None;
             self.st.shot = None;

@@ -1164,6 +1164,10 @@ impl App {
                 self.later(Tick::Files, 120);
                 self.dirty |= topic::SEARCH;
             }
+            Field::Bank | Field::Account | Field::Amount | Field::TransferNote => {
+                self.st.vietqr.code = None;
+                self.st.vietqr.error = None;
+            }
             Field::Town => self.later(Tick::Towns, 350),
             Field::Filter => self.filter_switcher(),
             Field::Clips => self.first_clip(),
@@ -1508,6 +1512,15 @@ impl App {
                 let at = At { monitor: self.here(), ..self.keyboard() };
                 if let Some(id) = self.st.tasks_on(at.monitor).get(n).map(|t| t.id.clone()) {
                     self.act(if new { Act::NewWindow(id) } else { Act::App(id) }, at);
+                }
+            }
+            Key::Shortcut => {
+                if let Some(chord) = keys::take_shortcut() {
+                    if self.st.cfg.context.presentation && self.st.presentation_session && self.st.presentation_countdown.is_none() && !self.game {
+                        self.st.presentation_shortcut = Some(chord.label());
+                        self.later(Tick::Presentation, 2000);
+                        self.dirty |= topic::PILL;
+                    }
                 }
             }
             Key::VolumeUp => self.volume(2),

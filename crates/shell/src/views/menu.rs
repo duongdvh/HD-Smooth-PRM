@@ -9,7 +9,7 @@ use smooth_core::i18n::tr;
 use smooth_core::rect;
 use smooth_core::removal::{self, Remove};
 use smooth_core::start::Key;
-use smooth_core::stash::StashKind;
+use smooth_core::stash::{StashKind, TextTool};
 use std::rc::Rc;
 
 struct Item {
@@ -36,6 +36,19 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
     let i = |glyph, label: &str, act| Some(Item { glyph, label: label.into(), act, bad: false });
     let bad = |glyph, label: &str, act| Some(Item { glyph, label: label.into(), act, bad: true });
     match m {
+        Menu::Lunar(day) => {
+            use smooth_core::lunar::{self, Repeat};
+            let Some(date) = lunar::convert(*day) else { return vec![] };
+            [
+                (g::CALENDAR, tr("Annual lunar anniversary"), Repeat::annually(date)),
+                (g::CALENDAR, tr("Monthly lunar day 1"), Repeat::Monthly { day: 1 }),
+                (g::MOON, tr("Monthly full moon (day 15)"), Repeat::Monthly { day: 15 }),
+            ]
+            .into_iter()
+            .filter(|(_, _, repeat)| repeat.first_from_selection(*day).is_some())
+            .map(|(glyph, label, repeat)| i(glyph, label, Act::AddLunar(*day, repeat)))
+            .collect()
+        }
         Menu::MediaSources => {
             use smooth_platform::media::source_id;
             let preferred = source_id(&st.cfg.home.media_source);
@@ -261,6 +274,10 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
                 v = vec![i(g::DOWNLOAD, tr("Update Smooth"), Act::Open(What::Update)), None];
             }
             if *m == Menu::Tile(Island::Pill) {
+                if !st.cfg.context.presentation {
+                    v.push(i(g::QR, tr("Receive with VietQR"), Act::Open(What::VietQr)));
+                    v.push(None);
+                }
                 v.push(i(g::HIDE, tr("Hide Home tile"), Act::Set(Rc::new(|c| c.bar.home_tile.toggle()))));
                 v.push(i(g::HOME, tr("Hide when idle"), Act::Set(Rc::new(|c| c.bar.home_tile.select(HomeMode::Activity)))));
             } else {
@@ -367,7 +384,7 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
                 i(g::SEARCH, tr("Start and search"), Act::Open(What::Start)),
                 i(g::HIDE, tr("Show desktop"), Act::Desktop),
                 None,
-                i(g::APPS, tr("Smooth Pro settings"), Act::Open(What::Settings(Page::General))),
+                i(g::APPS, tr("Smooth PRM settings"), Act::Open(What::Settings(Page::General))),
                 i(g::POWER, tr("Shut down or sign out"), Act::Open(What::Menu(Menu::Power))),
             ]);
             v
@@ -409,6 +426,12 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
                     }
                 }
                 StashKind::Text(_) if x.link().is_some() => v.extend(x.link().map(|l| i(g::GLOBE, tr("Open link"), Act::Url(l.into())))),
+                StashKind::Text(_) if x.text_for_tools().is_some() => v.extend([
+                    i(g::TEXT, tr("Copy with Telex corrected"), Act::CopyText(*id, TextTool::Telex)),
+                    i(g::TEXT, tr("Copy without accents"), Act::CopyText(*id, TextTool::Unaccent)),
+                    i(g::TEXT, tr("Copy as uppercase"), Act::CopyText(*id, TextTool::Upper)),
+                    i(g::TEXT, tr("Copy as lowercase"), Act::CopyText(*id, TextTool::Lower)),
+                ]),
                 StashKind::Image(p) => {
                     v.push(i(g::TEXT, tr("Copy text from image"), Act::ReadImage(*id)));
                     v.extend([i(g::WINDOW, tr("Open"), Act::Url(p.clone())), i(g::EDIT, tr("Draw on it"), Act::Edit(p.clone())), i(g::FOLDER, tr("Show in folder"), Act::Reveal(p.clone()))])
@@ -465,5 +488,39 @@ pub fn draw(ui: &mut Ui, m: &Menu) {
         }
         q.cut_left(12.0);
         ui.text(&i.label, q, 13.0, 400, col);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_actions_use_the_selected_clip_and_skip_protected_items() {
+        let look = smooth_platform::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, language: smooth_core::config::Lang::En, accent: None };
+        let mut st = State::new(Default::default(), look);
+        let sh = smooth_compose::Gfx::fonts().unwrap();
+        let ctx = Ctx { monitor: 1, w: 380.0, h: 600.0, apps: 0, wrapped: 0, extra: 0 };
+        for s in ["tieengs Vieetj", "https://example.com", "A@Example.com", "print('Hello')"] {
+            st.stash.push(StashKind::Text(s.into()), st.now, None);
+        }
+        for clip in &st.stash.items {
+            let actions: Vec<_> = items(&st, &sh, ctx, &Menu::Stash(clip.id))
+                .into_iter()
+                .flatten()
+                .filter_map(|i| {
+                    if let Act::CopyText(id, tool) = i.act {
+                        assert_eq!(id, clip.id);
+                        return Some(tool);
+                    }
+                    None
+                })
+                .collect();
+            if clip.kind == StashKind::Text("tieengs Vieetj".into()) {
+                assert!(matches!(actions.as_slice(), [TextTool::Telex, TextTool::Unaccent, TextTool::Upper, TextTool::Lower]));
+            } else {
+                assert!(actions.is_empty());
+            }
+        }
     }
 }

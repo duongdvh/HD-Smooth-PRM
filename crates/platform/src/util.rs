@@ -50,7 +50,13 @@ pub fn data_dir() -> PathBuf {
         return p.into();
     }
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join(smooth_core::APP)
+    let current = base.join(smooth_core::APP);
+    let previous = base.join("Smooth Pro");
+    if !current.exists() && previous.is_dir() {
+        previous
+    } else {
+        current
+    }
 }
 /// Resolve Windows tools independently of the working directory and PATH.
 pub fn system_dir() -> Option<PathBuf> {

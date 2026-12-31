@@ -1,6 +1,8 @@
 //! A QR code for a short text, by ISO/IEC 18004: bytes, the lowest level of error correction, versions 1 to 20.
 //! Read from a clean screen it needs no more, and the smaller code is easier to catch.
 
+pub mod vietqr;
+
 /// Codewords for error correction in each block and the number of blocks, by version.
 const BLOCKS: [(usize, usize); 20] =
     [(7, 1), (10, 1), (15, 1), (20, 1), (26, 1), (18, 2), (20, 2), (24, 2), (30, 2), (18, 4), (20, 4), (24, 4), (26, 4), (30, 4), (22, 6), (24, 6), (28, 6), (30, 6), (28, 7), (28, 8)];
@@ -266,6 +268,11 @@ mod tests {
         let wide = if version < 10 { 8 } else { 16 };
         assert_eq!(take(0, 4), 4);
         String::from_utf8((0..take(4, wide)).map(|i| take(4 + wide + i * 8, 8) as u8).collect()).unwrap()
+    }
+    #[test]
+    fn vietqr_survives_the_complete_matrix_round_trip() {
+        let payload = vietqr::payload("VCB", "0001234567", "150000", "TEST QR 02").unwrap();
+        assert_eq!(read(&code(&payload).unwrap()), "00020101021238540010A00000072701240006970436011000012345670208QRIBFTTA530370454061500005802VN62140810TEST QR 026304DE15");
     }
     #[test]
     fn every_size_says_what_was_put_in() {

@@ -7,6 +7,7 @@ use smooth_core::date::Date;
 use smooth_core::edit::TextBox;
 use smooth_core::feeds::{Town, Weather};
 use smooth_core::ics::Event;
+use smooth_core::lunar;
 use smooth_core::release::{Memory, Release, Version};
 use smooth_core::stash::{Sort, Stash};
 use smooth_core::store::{OwnEvent, ScreenTime, Todo};
@@ -29,6 +30,7 @@ pub enum What {
     Code,
     /// What was copied, to choose from.
     Clips,
+    VietQr,
     /// The screenshot that was just taken.
     Shot,
     /// A new version, and what is new in it.
@@ -71,6 +73,7 @@ pub enum Menu {
     StartFolder(u64),
     StartDestinations(String, usize),
     MediaSources,
+    Lunar(Date),
     /// Asks first: many uninstallers do not.
     Uninstall(String),
     File(String),
@@ -150,6 +153,10 @@ pub enum Field {
     Agenda,
     Timer,
     WifiPassword,
+    Bank,
+    Account,
+    Amount,
+    TransferNote,
     Town,
     Github,
     Calendar,
@@ -217,6 +224,10 @@ pub enum Act {
     App(String),
     Windows(String),
     Launch(String),
+    WorkspaceSearch(bool),
+    SaveWorkspace(String),
+    RestoreWorkspace(String, bool),
+    DeleteWorkspace(String),
     Admin(String),
     NewWindow(String),
     Pin(String),
@@ -244,8 +255,10 @@ pub enum Act {
     /// Copy it and put it where the user was writing.
     Paste(u64),
     StashCopy(u64),
+    CopyText(u64, smooth_core::stash::TextTool),
     ReadImage(u64),
     ShowQr(u64),
+    VietQr(crate::vietqr::Command),
     StashPin(u64),
     StashDelete(u64),
     StashClear,
@@ -263,6 +276,8 @@ pub enum Act {
     Day(Date),
     Month,
     EventDelete(usize),
+    AddLunar(Date, lunar::Repeat),
+    ShowLunarDay(Date),
     Field(Field),
     Submit(Field),
     Slide(Slide),
@@ -367,6 +382,7 @@ pub enum To {
     Sender,
     /// A thread of T3 Code.
     Thread(String),
+    Lunar(Date),
     Update,
 }
 
@@ -440,6 +456,7 @@ pub enum Pill {
     /// Agents that wait or work, when there is nothing else to tell.
     Agents,
     Volume,
+    Presentation,
     Toast,
     Shot,
     Code,
@@ -487,6 +504,9 @@ pub struct State {
     pub user: String,
 
     pub apps: Vec<os::apps::App>,
+    pub workspaces: Vec<smooth_core::workspace::Context>,
+    pub workspace_busy: bool,
+    pub workspace_report: Option<(String, String)>,
     pub wins: Vec<os::wins::Win>,
     /// Window → app id.
     pub owner: HashMap<isize, String>,
@@ -556,6 +576,10 @@ pub struct State {
     pub wallpapers: Vec<String>,
     pub recent: Vec<(String, String)>,
     pub timer: Option<Timer>,
+    // Recording display is session-only, independent of the persisted privacy preference.
+    pub presentation_session: bool,
+    pub presentation_countdown: Option<Instant>,
+    pub presentation_shortcut: Option<String>,
 
     // The interface itself.
     pub tab: Tab,
@@ -574,6 +598,7 @@ pub struct State {
     /// What the list of copied things shows, and which part of them.
     pub clips: Vec<u64>,
     pub qr: Option<(u64, smooth_core::qr::Code)>,
+    pub vietqr: crate::vietqr::Panel,
     pub reading_image: bool,
     pub sort: Sort,
     /// Which of them, in search, in that list and in the switcher.
@@ -608,6 +633,9 @@ impl State {
             now,
             user: String::new(),
             apps: vec![],
+            workspaces: vec![],
+            workspace_busy: false,
+            workspace_report: None,
             wins: vec![],
             owner: Default::default(),
             groups: Default::default(),
@@ -670,6 +698,9 @@ impl State {
             wallpapers: vec![],
             recent: vec![],
             timer: None,
+            presentation_session: false,
+            presentation_countdown: None,
+            presentation_shortcut: None,
             tab: Tab::Stash,
             home_page: 0,
             day: Date::of(now),
@@ -683,6 +714,7 @@ impl State {
             results: vec![],
             clips: vec![],
             qr: None,
+            vietqr: Default::default(),
             reading_image: false,
             sort: Sort::All,
             selected: 0,
@@ -1000,6 +1032,9 @@ impl State {
         }
     }
     pub fn home_popup(&self) -> bool {
+        if self.cfg.context.presentation && self.presentation_session && self.cfg.bar.home_tile.mode == HomeMode::Hidden {
+            return true;
+        }
         matches!(self.cfg.bar.home_tile.mode, HomeMode::Hidden | HomeMode::Activity) && self.transient_pill().is_some()
     }
     /// Inline and detached alerts obey the same switch, independently of ongoing activities.
@@ -1024,7 +1059,18 @@ impl State {
             self.code.as_ref().filter(|c| c.until > now).map(|_| Pill::Code)
         }
     }
+    pub fn presentation_label(&self) -> String {
+        use smooth_core::i18n::tr;
+        if let Some(end) = self.presentation_countdown {
+            format!("{} {}", tr("Starting in"), end.saturating_duration_since(Instant::now()).as_secs_f32().ceil() as u32)
+        } else {
+            self.presentation_shortcut.clone().unwrap_or_else(|| tr("Presentation mode").into())
+        }
+    }
     pub fn pill(&self) -> Pill {
+        if self.cfg.context.presentation && self.presentation_session {
+            return Pill::Presentation;
+        }
         let tile = &self.cfg.bar.home_tile;
         if let Some(alert) = self.transient_pill() {
             alert
@@ -1077,14 +1123,32 @@ impl State {
             own: None,
             link: e.link.as_deref(),
         });
-        let own =
-            self.own.iter().enumerate().filter(move |(_, e)| (a..b).contains(&e.start)).map(|(i, e)| AgendaItem { start: e.start, end: e.start, title: &e.title, place: "", own: Some(i), link: None });
+        let lunar = lunar::convert(day);
+        let own = self.own.iter().enumerate().filter_map(move |(i, e)| {
+            let start = e.occurrence(day, lunar)?;
+            Some(AgendaItem { start, end: start, title: &e.title, place: if e.lunar.is_some() { smooth_core::i18n::tr("Lunar reminder") } else { "" }, own: Some(i), link: None })
+        });
         calendars.chain(own)
     }
     pub fn agenda(&self, day: Date) -> Vec<AgendaItem<'_>> {
         let mut items: Vec<_> = self.appointments(day).collect();
         items.sort_by(|a, b| a.start.cmp(&b.start).then(a.title.cmp(b.title)));
         items
+    }
+    /// Notice once per Vietnamese civil date, after 08:00 UTC+7.
+    pub fn lunar_notices(&mut self, utc: i64) -> Vec<String> {
+        if self.cfg.context.presentation || self.quiet() || !self.cfg.bar.home_tile.popups_enabled() || !self.cfg.alerts.in_pill || smooth_core::date::minutes(utc + lunar::UTC_OFFSET) < 480 {
+            return Vec::new();
+        }
+        let day = lunar::vietnam_day(utc);
+        let date = lunar::convert(day);
+        let mut titles = Vec::new();
+        for event in &mut self.own {
+            if event.take_lunar_notice(day, date) {
+                titles.push(event.title.clone());
+            }
+        }
+        titles
     }
     pub fn unread(&self) -> usize {
         self.notes.len()
@@ -1094,6 +1158,29 @@ impl State {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lunar_notifications_respect_timezone_privacy_and_deduplication() {
+        use smooth_core::store::LunarReminder;
+        let mut st = State::new(Config::first_run(), os::util::system_look());
+        st.cfg.alerts.in_pill = true;
+        st.cfg.alerts.do_not_disturb = false;
+        let first = Date::new(2025, 6, 25);
+        let leap = Date::new(2025, 7, 25);
+        st.own.push(OwnEvent { title: "First".into(), start: first.at(0), lunar: Some(LunarReminder { repeat: lunar::Repeat::Monthly { day: 1 }, last_notice: None }) });
+        let utc = first.at(480) - lunar::UTC_OFFSET;
+        assert_eq!(st.agenda(leap).len(), 1);
+        assert!(st.lunar_notices(utc - 1).is_empty());
+        st.cfg.context.presentation = true;
+        assert!(st.lunar_notices(utc).is_empty());
+        st.cfg.context.presentation = false;
+        st.cfg.alerts.do_not_disturb = true;
+        assert!(st.lunar_notices(utc).is_empty());
+        st.cfg.alerts.do_not_disturb = false;
+        assert_eq!(st.lunar_notices(utc), ["First"]);
+        assert!(st.lunar_notices(utc + 60).is_empty());
+        assert_eq!(st.lunar_notices(leap.at(720) - lunar::UTC_OFFSET), ["First"]);
+    }
 
     #[test]
     fn taskbar_requests_the_edge_app_id_and_respects_profile_visibility() {
@@ -1178,6 +1265,30 @@ mod tests {
     }
 
     #[test]
+    fn presentation_display_is_opt_in_and_works_in_every_home_mode() {
+        let mut st = State::new(Config::default(), os::util::system_look());
+        assert!(!st.cfg.context.presentation && !st.presentation_session);
+        st.cfg.context.presentation = true;
+        assert_ne!(st.pill(), Pill::Presentation, "a saved privacy preference does not capture keys");
+        st.presentation_session = true;
+        st.presentation_countdown = Some(Instant::now() + Duration::from_secs(3));
+        assert!(st.presentation_label().ends_with("3"));
+        st.presentation_countdown = None;
+        st.presentation_shortcut = Some("Ctrl + C".into());
+        st.volume_until = Some(Instant::now() + Duration::from_secs(5));
+        for &mode in HomeMode::ALL {
+            st.cfg.bar.home_tile.select(mode);
+            st.cfg.bar.home_tile.transient = smooth_core::config::Popups::Off;
+            assert_eq!(st.pill(), Pill::Presentation);
+            assert_eq!(st.presentation_label(), "Ctrl + C");
+            assert_eq!(st.home_in_row(), mode != HomeMode::Hidden);
+            assert_eq!(st.home_popup(), mode == HomeMode::Hidden);
+        }
+        st.cfg.context.presentation = false;
+        assert_ne!(st.pill(), Pill::Presentation);
+    }
+
+    #[test]
     fn popups_off_keeps_home_stable_in_every_display_mode() {
         let mut st = State::new(Config::default(), os::util::system_look());
         let until = Instant::now() + Duration::from_secs(30);
@@ -1250,7 +1361,7 @@ mod tests {
             assert_eq!((v.len(), v[0].start, v[0].end), (1, day.at(0), day.add(1).at(0)));
         }
         assert!(st.agenda(d.add(2)).is_empty());
-        st.own.push(OwnEvent { title: "Dentist".into(), start: d.at(540) });
+        st.own.push(OwnEvent { title: "Dentist".into(), start: d.at(540), lunar: None });
         st.events[0].link = Some("https://meet.google.com/abc".into());
         let items = st.agenda(d);
         assert_eq!(items[0].link, Some("https://meet.google.com/abc"));

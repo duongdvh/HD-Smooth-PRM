@@ -1,6 +1,7 @@
 //! The keys the shell answers instead of Windows. The hook has a thread to itself: whatever the
 //! rest of the program does, typing stays immediate.
 use crate::Post;
+use smooth_core::shortcut::{self, Shortcut};
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::Relaxed};
 use windows::Win32::Foundation::*;
@@ -32,6 +33,8 @@ pub enum Key {
     VolumeUp,
     VolumeDown,
     Mute,
+    /// Wake the UI to read the single latest eligible shortcut (no key data in the queue).
+    Shortcut,
 }
 
 pub static WIN: AtomicBool = AtomicBool::new(false);
@@ -41,6 +44,21 @@ pub static CLIPS: AtomicBool = AtomicBool::new(false);
 /// Set by the shell while the window switcher is open.
 pub static SWITCHING: AtomicBool = AtomicBool::new(false);
 static THREAD: AtomicU32 = AtomicU32::new(0);
+static PRESENTATION: AtomicBool = AtomicBool::new(false);
+static SHORTCUT: AtomicU32 = AtomicU32::new(0);
+
+pub fn presentation(enabled: bool) {
+    if !enabled {
+        PRESENTATION.store(false, Relaxed);
+        SHORTCUT.store(0, Relaxed);
+    } else {
+        PRESENTATION.store(true, Relaxed);
+    }
+}
+
+pub fn take_shortcut() -> Option<Shortcut> {
+    Shortcut::unpack(SHORTCUT.swap(0, Relaxed))
+}
 /// When keys for a screenshot were pressed last, in milliseconds since the start of Windows; 0 for never.
 static SNIP: AtomicU64 = AtomicU64::new(0);
 
@@ -287,7 +305,22 @@ unsafe extern "system" fn hook(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
                             p(Key::LayoutChanged);
                         }
                     }
-                    m.agree(k.vkCode as u16, Held { win: held(VK_LWIN) || held(VK_RWIN), alt: held(VK_MENU), shift: held(VK_SHIFT), ctrl: held(VK_CONTROL) });
+                    let h = Held { win: held(VK_LWIN) || held(VK_RWIN), alt: held(VK_MENU), shift: held(VK_SHIFT), ctrl: held(VK_CONTROL) };
+                    if down && PRESENTATION.load(Relaxed) && (h.win || h.ctrl || h.alt) {
+                        // Right Alt can be AltGr even when a layout does not report synthetic Ctrl.
+                        let mods = (u8::from(h.ctrl) * shortcut::CTRL) | (u8::from(h.alt) * shortcut::ALT) | (u8::from(h.win) * shortcut::WIN) | (u8::from(h.shift) * shortcut::SHIFT);
+                        if let Some(chord) =
+                            Shortcut::capture(k.vkCode as u16, mods, held(VK_RMENU), m.down[k.vkCode as usize & 255], k.flags.contains(LLKHF_INJECTED) || k.flags.contains(LLKHF_LOWER_IL_INJECTED))
+                        {
+                            // Coalesce bursts; the UI formats only the latest chord. Never change the verdict.
+                            if SHORTCUT.swap(chord.packed(), Relaxed) == 0 {
+                                if let Some(p) = post.as_ref() {
+                                    p(Key::Shortcut);
+                                }
+                            }
+                        }
+                    }
+                    m.agree(k.vkCode as u16, h);
                     if on.switching && !m.alt && !held(VK_MENU) {
                         // Alt was released where we could not see it.
                         SWITCHING.store(false, Relaxed);
@@ -340,6 +373,7 @@ pub fn start(post: Post<Key>) {
 }
 /// Remove the hook entirely, for example while a game runs.
 pub fn stop() {
+    presentation(false);
     let t = THREAD.load(Relaxed);
     if t != 0 {
         unsafe {
@@ -365,6 +399,20 @@ mod tests {
     const LWIN: u16 = VK_LWIN.0;
     const ALT: u16 = VK_LMENU.0;
     const TAB: u16 = VK_TAB.0;
+
+    #[test]
+    fn presentation_mailbox_holds_only_latest_and_clears_on_disable() {
+        let first = Shortcut::capture(0x43, shortcut::CTRL, false, false, false).unwrap();
+        let last = Shortcut::capture(0x56, shortcut::CTRL, false, false, false).unwrap();
+        presentation(true);
+        assert_eq!(SHORTCUT.swap(first.packed(), Relaxed), 0);
+        assert_eq!(SHORTCUT.swap(last.packed(), Relaxed), first.packed());
+        assert_eq!(take_shortcut(), Some(last));
+        assert!(take_shortcut().is_none());
+        SHORTCUT.store(first.packed(), Relaxed);
+        presentation(false);
+        assert!(take_shortcut().is_none());
+    }
 
     #[test]
     fn win_alone_opens_start_and_hides_it_from_windows() {
