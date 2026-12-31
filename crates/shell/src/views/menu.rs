@@ -9,7 +9,7 @@ use smooth_core::i18n::tr;
 use smooth_core::rect;
 use smooth_core::removal::{self, Remove};
 use smooth_core::start::Key;
-use smooth_core::stash::StashKind;
+use smooth_core::stash::{StashKind, TextTool};
 use std::rc::Rc;
 
 struct Item {
@@ -409,6 +409,12 @@ fn items(st: &State, sh: &Shared, mut ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
                     }
                 }
                 StashKind::Text(_) if x.link().is_some() => v.extend(x.link().map(|l| i(g::GLOBE, tr("Open link"), Act::Url(l.into())))),
+                StashKind::Text(_) if x.text_for_tools().is_some() => v.extend([
+                    i(g::TEXT, tr("Copy with Telex corrected"), Act::CopyText(*id, TextTool::Telex)),
+                    i(g::TEXT, tr("Copy without accents"), Act::CopyText(*id, TextTool::Unaccent)),
+                    i(g::TEXT, tr("Copy as uppercase"), Act::CopyText(*id, TextTool::Upper)),
+                    i(g::TEXT, tr("Copy as lowercase"), Act::CopyText(*id, TextTool::Lower)),
+                ]),
                 StashKind::Image(p) => {
                     v.push(i(g::TEXT, tr("Copy text from image"), Act::ReadImage(*id)));
                     v.extend([i(g::WINDOW, tr("Open"), Act::Url(p.clone())), i(g::EDIT, tr("Draw on it"), Act::Edit(p.clone())), i(g::FOLDER, tr("Show in folder"), Act::Reveal(p.clone()))])
@@ -465,5 +471,39 @@ pub fn draw(ui: &mut Ui, m: &Menu) {
         }
         q.cut_left(12.0);
         ui.text(&i.label, q, 13.0, 400, col);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_actions_use_the_selected_clip_and_skip_protected_items() {
+        let look = smooth_platform::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, language: smooth_core::config::Lang::En, accent: None };
+        let mut st = State::new(Default::default(), look);
+        let sh = smooth_compose::Gfx::fonts().unwrap();
+        let ctx = Ctx { monitor: 1, w: 380.0, h: 600.0, apps: 0, wrapped: 0, extra: 0 };
+        for s in ["tieengs Vieetj", "https://example.com", "A@Example.com", "print('Hello')"] {
+            st.stash.push(StashKind::Text(s.into()), st.now, None);
+        }
+        for clip in &st.stash.items {
+            let actions: Vec<_> = items(&st, &sh, ctx, &Menu::Stash(clip.id))
+                .into_iter()
+                .flatten()
+                .filter_map(|i| {
+                    if let Act::CopyText(id, tool) = i.act {
+                        assert_eq!(id, clip.id);
+                        return Some(tool);
+                    }
+                    None
+                })
+                .collect();
+            if clip.kind == StashKind::Text("tieengs Vieetj".into()) {
+                assert!(matches!(actions.as_slice(), [TextTool::Telex, TextTool::Unaccent, TextTool::Upper, TextTool::Lower]));
+            } else {
+                assert!(actions.is_empty());
+            }
+        }
     }
 }

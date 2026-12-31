@@ -253,6 +253,8 @@ fn closer(ui: &mut Ui, i: &StashItem, a: Rect) {
                 more.push((g::GLOBE, tr("Open link"), Act::Url(link.into())));
                 let label = if st.qr.as_ref().is_some_and(|(id, _)| *id == i.id) { tr("Hide QR code") } else { tr("QR code") };
                 more.push((g::QR, label, Act::ShowQr(i.id)));
+            } else if i.text_for_tools().is_some() {
+                more.push((g::TEXT, tr("Text tools"), Act::Open(What::Menu(Menu::Stash(i.id)))));
             }
         }
         StashKind::Code { .. } => {}

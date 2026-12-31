@@ -67,6 +67,11 @@ notifications or login codes, or taking screenshots. You can still open Home and
 Type to search, arrows to choose, and <kbd>Enter</kbd> puts it right where you were typing. What you use often can be kept for good.
 Select a link to show its QR code or a picture to extract text using Windows OCR. Set the history size and automatic expiry of unpinned items in *Settings → Privacy*.
 
+**Text tools** run locally. In <kbd>Win</kbd>+<kbd>V</kbd>, right-click a text item or select **Aa** in its preview.
+Choose a command to correct Vietnamese Telex (`tieengs Vieetj` → `tiếng Việt`), remove Vietnamese accents, or change to uppercase or lowercase.
+Paste the copy with <kbd>Ctrl</kbd>+<kbd>V</kbd>. The original and its pin stay in history. The tools skip URLs, email addresses and recognised code.
+If the text is unchanged, the clipboard stays as it was.
+
 **A screenshot** flies into the pill and waits there for a few seconds. Drag it straight into a chat or a folder, or point at it for a
 closer look and draw on it. If you do nothing, it goes away by itself, and is in the list if you need it later.
 

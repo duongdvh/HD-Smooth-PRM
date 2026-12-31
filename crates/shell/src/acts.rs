@@ -209,6 +209,7 @@ impl App {
             }
             Act::Paste(id) => self.paste(id),
             Act::StashCopy(id) => self.copy_item(id),
+            Act::CopyText(id, tool) => self.copy_text(id, tool),
             Act::ReadImage(id) => {
                 if self.st.reading_image {
                     return;

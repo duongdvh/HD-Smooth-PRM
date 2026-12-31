@@ -244,6 +244,7 @@ pub enum Act {
     /// Copy it and put it where the user was writing.
     Paste(u64),
     StashCopy(u64),
+    CopyText(u64, smooth_core::stash::TextTool),
     ReadImage(u64),
     ShowQr(u64),
     StashPin(u64),

@@ -1,4 +1,7 @@
 //! What was copied, newest first: texts, files, pictures, codes from messages.
+mod text;
+pub use text::TextTool;
+
 use crate::color::Color;
 use crate::i18n::tr;
 use crate::search::plain;

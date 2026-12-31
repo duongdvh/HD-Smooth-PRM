@@ -256,6 +256,19 @@ impl App {
             }
         }
     }
+    pub fn copy_text(&mut self, id: u64, tool: smooth_core::stash::TextTool) {
+        let Some(item) = self.st.stash.get(id) else { return };
+        let Some(text) = item.transformed(tool) else {
+            return self.say(tr("Text tools"), tr("Text unchanged"));
+        };
+        // Our clipboard listener skips our own writes. Keeping a second entry could evict the original.
+        if self.put(&StashKind::Text(text)) {
+            self.close(true);
+            self.say(tr("Copied"), tr("Ctrl+V puts it where you want it"));
+        } else {
+            self.say(tr("Text tools"), tr("Could not copy text"));
+        }
+    }
     pub fn copy_item(&mut self, id: u64) {
         let Some(k) = self.st.stash.get(id).map(|i| i.kind.clone()) else { return };
         if self.put(&k) {

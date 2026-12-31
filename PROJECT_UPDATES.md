@@ -20,6 +20,23 @@ Các mục trên chỉ thay đổi tài liệu và cách ghi nhận; không kh�
 
 Đối chiếu nội dung và liên kết giữa các file Markdown sau khi cập nhật. Không chạy lệnh build hoặc kiểm thử Rust cho thay đổi chỉ liên quan tài liệu này.
 
+## 2026-12-31 — Phần 1 · Công cụ chữ Việt trong Win+V
+
+### Điểm cập nhật chính
+
+Trong Win+V, nhấp chuột phải vào văn bản hoặc bấm **Aa** ở khung xem trước để sửa Telex (`tieengs Vieetj` → `tiếng Việt`), bỏ dấu, đổi sang chữ hoa hoặc chữ thường. Phần xử lý nằm trong `crates/core/src/stash/text.rs`. Menu và thao tác sao chép dùng lại giao diện của `crates/shell` với nhãn tiếng Việt và tiếng Ba Lan.
+
+### Điều đáng chú ý
+
+- Chỉ xử lý trên máy khi người dùng chọn lệnh. Dán kết quả bằng Ctrl+V. Mục gốc giữ nguyên cả trạng thái ghim. Không thêm bản sao vào lịch sử của ứng dụng để tránh đẩy mục gốc ra khi lịch sử đầy.
+- Khi kết quả không đổi, ứng dụng giữ nguyên clipboard. Công cụ bỏ qua URL, email, mã trong dấu nháy ngược, khối mã có hàng rào và dòng có cú pháp lập trình nhận diện được. Cách nhận diện dựa trên quy tắc nên có thể nhầm từ tiếng Anh giống Telex hoặc mã trông như văn xuôi.
+
+### Kiểm tra
+
+- Windows GNU, Rust 1.101.0. `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` và `cargo build --locked -p smooth-shell` thành công. Bản thử có cảnh báo không biên dịch được tài nguyên biểu tượng.
+- `cargo test --workspace --locked --no-fail-fast` với thư mục tạm riêng có 400 bài đạt, 3 bài bỏ qua theo cấu hình sẵn có. Năm bài mới kiểm tra Telex, Unicode, bảo toàn mục gốc, loại trừ nội dung và lệnh theo đúng mục được chọn.
+- Đã xem 12 ảnh `--render` của `clips-text-menu`, `clips-search` và `home` với dữ liệu mẫu, hai ngôn ngữ và hai giao diện sáng/tối. Nhãn mới hiển thị đủ. Chưa thử ghi vào clipboard thật rồi dán sang ứng dụng khác hoặc biên dịch bằng MSVC.
+
 ## Mẫu ghi chú cho các thay đổi tiếp theo
 
 Sao chép mục này và thay bằng dữ liệu có thể kiểm chứng khi cập nhật tính năng:

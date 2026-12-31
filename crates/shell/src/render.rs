@@ -294,6 +294,10 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
             }
             What::Update
         }
+        "clips-text-menu" => {
+            st.stash.push(StashKind::Text("tieengs Vieetj".into()), st.now, None);
+            What::Menu(Menu::Stash(st.stash.items[0].id))
+        }
         "clips" | "clips-qr" | "clips-pictures" | "clips-search" | "clips-empty" | "shot" | "pill-shot" => {
             copy(st);
             if name.ends_with("pictures") {
