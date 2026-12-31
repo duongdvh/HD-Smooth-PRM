@@ -48,3 +48,21 @@ jobs:
           name: smooth-prm-x64-msi
           path: out/Smooth-PRM-*-x64.msi
           if-no-files-found: error
+      - name: Check upgrade from the pre-rename installer
+        uses: actions/checkout@v4
+        with:
+          ref: a2bacfcb8d4661591beab7c977531c3c72997ebf
+          path: legacy-source
+          persist-credentials: false
+      - name: Build the pre-rename installer
+        shell: pwsh
+        run: .\legacy-source\build-msi.ps1
+      - name: Install, upgrade and render the installed program
+        shell: pwsh
+        run: .\scripts\test-msi-upgrade.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smooth-prm-acceptance
+          path: out/acceptance/
+          if-no-files-found: warn
