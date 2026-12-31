@@ -1,8 +1,10 @@
 # Contributing to Smooth Pro
 
-Start with [docs/DESIGN.md](docs/DESIGN.md) for Smooth Pro. The project is modified from [fursonek/smooth](https://github.com/fursonek/smooth), with maintainer attribution to [@100dayvibecoding](https://www.tiktok.com/@100dayvibecoding).
+HD-Smooth-PRM is maintained and developed by [@duongdvh](https://github.com/duongdvh). For the current project, please direct contributions, issues and release coordination to this repository and its maintainer.
 
-The design document is short and says which rules must hold.
+This project builds on [Smooth by fursonek](https://github.com/fursonek/smooth) and the subsequent [Smooth Pro by 100dayvibecoding](https://github.com/100dayvibecoding/smooth-pro). We credit fursonek as the author of the original project and 100dayvibecoding for their later development and contributions. Neither is identified here as the maintainer of HD-Smooth-PRM. Their contributions remain recorded in the repository's Git history and [Contributors](https://github.com/duongdvh/HD-Smooth-PRM/graphs/contributors).
+
+Start with [docs/DESIGN.md](docs/DESIGN.md). The design document is short and says which rules must hold.
 
 ## Building
 
