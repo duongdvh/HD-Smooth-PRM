@@ -31,6 +31,8 @@ jobs:
       - run: cargo clippy --workspace --all-targets --all-features --locked --keep-going
       - run: cargo test --workspace --locked
       - run: cargo test --workspace --locked --features smooth-shell/msi
+      - name: Paste converted Win+V text into a separate Windows process
+        run: cargo test --locked -p smooth-platform --test clipboard_text -- --ignored
 
   release:
     runs-on: windows-latest
