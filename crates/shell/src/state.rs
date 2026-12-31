@@ -83,6 +83,7 @@ pub enum Menu {
     Tools,
     Power,
     Stash(u64),
+    FileTools(u64),
     /// A program that may have nothing but its icon in the notification area.
     Tray(Option<u32>, String),
 }
@@ -244,6 +245,7 @@ pub enum Act {
     /// Copy it and put it where the user was writing.
     Paste(u64),
     StashCopy(u64),
+    FileTools(u64, smooth_core::file_tools::Operation),
     ReadImage(u64),
     ShowQr(u64),
     StashPin(u64),
@@ -575,6 +577,8 @@ pub struct State {
     pub clips: Vec<u64>,
     pub qr: Option<(u64, smooth_core::qr::Code)>,
     pub reading_image: bool,
+    pub file_tools_busy: bool,
+    pub file_tools_report: Option<(u64, String)>,
     pub sort: Sort,
     /// Which of them, in search, in that list and in the switcher.
     pub selected: usize,
@@ -684,6 +688,8 @@ impl State {
             clips: vec![],
             qr: None,
             reading_image: false,
+            file_tools_busy: false,
+            file_tools_report: None,
             sort: Sort::All,
             selected: 0,
             screen_day: 0,

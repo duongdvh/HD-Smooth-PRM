@@ -209,6 +209,25 @@ impl App {
             }
             Act::Paste(id) => self.paste(id),
             Act::StashCopy(id) => self.copy_item(id),
+            Act::FileTools(id, operation) => {
+                if self.st.file_tools_busy {
+                    self.say(tr("Image tools"), tr("Processing images…"));
+                    return;
+                }
+                let Some(StashKind::Files(files)) = self.st.stash.get(id).map(|item| &item.kind) else { return };
+                if !smooth_core::file_tools::eligible(files) {
+                    return;
+                }
+                let files = files.clone();
+                self.st.file_tools_busy = true;
+                self.st.file_tools_report = None;
+                self.say(tr("Image tools"), tr("Processing images…"));
+                self.dirty |= topic::VIEW;
+                let link = self.link.clone();
+                util::thread("file tools", move || {
+                    link.send(jobs::Msg::FileTools(id, smooth_platform::file_tools::run(&files, operation)));
+                });
+            }
             Act::ReadImage(id) => {
                 if self.st.reading_image {
                     return;

@@ -144,6 +144,10 @@ mouse from ours, or the bar would stand still for as long. Only copying is offer
 The picture on the pointer is ours: Windows draws one only over programs that ask for it, and none on the way there. It leans back from the way it
 goes, and a screenshot that nobody took flies back into the pill.
 
+## Dropped image tools
+
+Dropped image groups still enter the stash first. The pill offers optional operations for all-image groups of up to 20 paths. `core/file_tools.rs` defines eligibility, operations and the bounded image-only PDF; `platform/file_tools.rs` runs on a single background COM worker, reusing WIC for first-frame decoding, best-effort EXIF orientation, PNG and JPEG encoding. It never writes to a source path: each invocation creates a new output directory next to the first source, and files are created exclusively. Outputs return to the stash as a separate group. Mixed drops, text and ordinary stash actions are unchanged. No network, new dependency, shell command or automatic conversion is involved.
+
 ## Taskbar
 
 1. `hide` writes the current state of the taskbar to `taskbar.txt`, then sets it to hide itself and hides its windows. While the file
