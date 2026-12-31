@@ -26,10 +26,16 @@ pub fn needs_migration(path: &Path) -> bool {
 }
 /// An error if it was sealed by another user, or on another computer.
 pub fn unseal(b: Vec<u8>) -> Result<Vec<u8>> {
-    match b.strip_prefix(MARK) {
-        Some(s) => crypt(s, false).ok_or(Error::from(ErrorKind::InvalidData)),
-        None => Ok(b),
+    if b.starts_with(MARK) {
+        unseal_required(b)
+    } else {
+        Ok(b)
     }
+}
+
+/// New stores that can reopen applications must not accept unsealed input.
+pub fn unseal_required(b: Vec<u8>) -> Result<Vec<u8>> {
+    b.strip_prefix(MARK).and_then(|s| crypt(s, false)).ok_or(Error::from(ErrorKind::InvalidData))
 }
 fn crypt(b: &[u8], seal: bool) -> Option<Vec<u8>> {
     unsafe {
@@ -94,6 +100,12 @@ fn open_up(path: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn strict_store_rejects_unsealed_contexts() {
+        assert!(unseal_required(b"[]".to_vec()).is_err());
+        let encrypted = seal(b"[]").unwrap();
+        assert_eq!(unseal_required(encrypted).unwrap(), b"[]");
+    }
     #[test]
     fn old_history_survives_encryption_and_a_second_start() {
         use smooth_core::{stash::Stash, store};

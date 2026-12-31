@@ -40,6 +40,24 @@ Khi đổi sang chữ thường, `MỞ file:/C:/TaiLieu/ABC` cho kết quả `m�
 - Windows GNU, Rust 1.101.0. `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` và `cargo build --locked -p smooth-shell` thành công. Bản thử có cảnh báo không biên dịch được tài nguyên biểu tượng.
 - `cargo test --workspace --locked --no-fail-fast` với thư mục tạm riêng có 400 bài đạt, 3 bài bỏ qua theo cấu hình sẵn có. Năm bài mới kiểm tra Telex, Unicode, bảo toàn mục gốc, loại trừ nội dung và lệnh theo đúng mục được chọn.
 - Đã xem 12 ảnh `--render` của `clips-text-menu`, `clips-search` và `home` với dữ liệu mẫu, hai ngôn ngữ và hai giao diện sáng/tối. Nhãn mới hiển thị đủ. Chưa thử ghi vào clipboard thật rồi dán sang ứng dụng khác hoặc biên dịch bằng MSVC.
+## 2026-12-31 — Phần 4: Bối cảnh làm việc
+
+### Điểm cập nhật chính
+
+- Start có mục Bối cảnh: lưu các cửa sổ ứng dụng đang mở theo tên, rồi tìm tên để mở và xếp lại; tùy chọn mở với Focus hoặc xóa bối cảnh. Lưu cùng tên thay thế bối cảnh cũ.
+- Ghi vị trí tương đối theo vùng làm việc của từng màn hình, giữ trạng thái phóng to, ưu tiên ghép cửa sổ hiện có; khi thiếu màn hình dùng màn hình chính. Mở ứng dụng còn thiếu mà không đóng các ứng dụng khác.
+- Bỏ qua và báo ứng dụng/cửa sổ không đủ quyền, bị treo hoặc từ chối vị trí; không nâng quyền. Dùng DPAPI cho tệp `workspaces.json`, không lưu nội dung tài liệu, không gửi dữ liệu ra mạng. Chuỗi mới có tiếng Việt và tiếng Ba Lan.
+
+### Điều đáng chú ý
+
+- Tối đa 24 bối cảnh, 64 cửa sổ/bối cảnh; chờ ứng dụng tối đa 12 giây và kiểm tra vị trí thêm tối đa 2 giây. Không bảo đảm mở lại tài liệu/tab, cửa sổ do ứng dụng tự quản lý kích thước, hay ứng dụng không còn cài đặt. Focus dùng thời lượng đã cấu hình, giữ bộ đếm hiện có.
+- Tái sử dụng Start, bộ quản lý cửa sổ, Focus và vault; tác vụ chỉ chạy khi người dùng yêu cầu, không tạo polling nền lúc rảnh.
+
+### Kiểm tra
+
+- Windows x64 GNU: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`, `cargo test --workspace --all-features --locked`, build bản debug: đã đạt trong lượt kiểm tra tính năng (403 test đạt, 3 ignored, 0 lỗi); có cảnh báo build resource/icon do môi trường GNU. Sau chỉnh nhãn Start, fmt và clippy đạt; test toàn workspace: 402 đạt, 3 ignored, 1 lỗi ở test installer có sẵn `startup_shortcut_migration_and_repair_respect_opt_in` (HRESULT 0x80004005, không xác minh được shortcut), chạy riêng cũng lỗi. Test này đạt ở lượt trước; không sửa installer ngoài phạm vi, chưa xác định nguyên nhân. Các test bối cảnh đều đạt.
+- Test mới kiểm tra tọa độ tương đối, màn hình thay thế, ghép cửa sổ không trùng, dữ liệu model, tìm kiếm/lệnh Start, DPAPI nghiêm ngặt, HWND không hợp lệ, giới hạn đường dẫn ứng dụng. Render Direct2D bằng dữ liệu giả cho các chế độ sáng/tối và VI/PL.
+- Chưa chạy thử di chuyển/mở ứng dụng thật trên nhiều màn hình hoặc thử với ứng dụng chạy quyền admin; chưa kiểm tra DPI vật lý và MSVC. Không thao tác cửa sổ người dùng trong quá trình kiểm thử.
 
 ## Mẫu ghi chú cho các thay đổi tiếp theo
 

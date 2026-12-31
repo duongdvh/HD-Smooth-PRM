@@ -51,6 +51,12 @@ Mở Home hoặc bấm đồng hồ (Win+N) để xem lịch dương kèm ngày 
 Chọn một ngày, nhập tên nhắc việc (không bắt buộc) vào ô thêm sự kiện, rồi bấm **Thêm nhắc âm lịch (tên ở trên)**. Chọn giỗ hằng năm, mùng một hoặc rằm hằng tháng. Mùng một và rằm lặp cả trong tháng nhuận; giỗ chỉ lặp đúng ngày, tháng và trạng thái nhuận đã chọn (bỏ qua năm không có ngày đó). Với nhắc hằng tháng, lịch chuyển đến kỳ đầu tiên từ ngày đã chọn. Nút xóa trên một kỳ nhắc xóa cả chuỗi.
 
 Nhắc việc xuất hiện trên pill từ 08:00 giờ Việt Nam, một lần mỗi ngày đến hạn, khi Smooth đang chạy và bật popup thông báo. Chế độ tập trung, không làm phiền và Presentation mode hoãn thông báo; không nhắc bù ngày đã qua. Các nhắc được lưu trên máy cùng sự kiện riêng; không gửi lên mạng.
+## Bối cảnh làm việc
+
+- Trong **Start**, chọn biểu tượng **Bối cảnh làm việc** ở hàng dưới hoặc tìm "Bối cảnh". Chọn **Lưu bối cảnh**, nhập tên (ví dụ `lưu bối cảnh Học tập` hoặc `save workspace Học tập`) rồi nhấn Enter.
+- Để khôi phục, gõ tên (ví dụ `Học tập`) trong Start và chọn **Mở**, hoặc **Mở và tập trung** để bật Focus theo thời lượng đang cài. Nếu đã có bộ hẹn giờ, app giữ nguyên. Lưu lại cùng tên có nhãn ghi đè; chọn **Xóa bối cảnh** để xóa cấu hình đã lưu.
+- Smooth ưu tiên cửa sổ đang mở, chỉ mở ứng dụng còn thiếu và xếp theo tỷ lệ vùng làm việc của từng màn hình. Khi màn hình không còn kết nối, dùng màn hình chính. Không đóng cửa sổ nào. Cửa sổ admin, fullscreen, treo, không mở được hoặc không nhận bố cục sẽ được bỏ qua/báo kết quả.
+- Bối cảnh lưu tối đa 24 tên và 64 cửa sổ mỗi tên. Dữ liệu tên ứng dụng, tiêu đề cửa sổ (để ghép đúng khi có nhiều cửa sổ), vị trí và màn hình được bảo vệ bằng DPAPI trên máy. Không lưu nội dung tài liệu, tab trình duyệt hoặc phiên đăng nhập. Ứng dụng đơn phiên có thể không mở thêm đủ cửa sổ.
 
 ## Quyền riêng tư và khôi phục Taskbar
 

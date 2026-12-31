@@ -268,6 +268,7 @@ impl App {
             st.keyboards.refresh(wins::foreground(), true);
         }
         st.todos = store::load(&file("todos.json"));
+        st.workspaces = store::load_with(&file("workspaces.json"), os::vault::unseal_required);
         st.own = store::load(&file("events.json"));
         let stash = file("stash.json");
         st.stash = store::load_with(&stash, os::vault::unseal);
@@ -1026,6 +1027,7 @@ impl App {
         let st = &mut self.st;
         match m {
             Msg::Key(k) => self.key(k),
+            Msg::Workspace(answer) => self.workspace_answer(answer),
             Msg::Players(players) => {
                 st.players = players;
                 self.dirty |= topic::PLAYERS;
@@ -1614,7 +1616,7 @@ impl App {
         self.apps_again = vec![10_000, 4000];
         self.later(Tick::Apps, ms);
     }
-    fn refresh_search(&mut self) {
+    pub(crate) fn refresh_search(&mut self) {
         if self.panel() != Some(&What::Start) {
             return;
         }

@@ -85,6 +85,9 @@ closer look and draw on it. If you do nothing, it goes away by itself, and is in
 of their own (`timer 10`, `yt lo-fi`, `gh rust`), and the web. A right click on an app pins it, runs it as administrator, shows where
 its file is, or uninstalls it.
 
+**Work contexts.** Open Start and choose the Workspaces icon at the bottom, or type `Workspaces`. Choose Save workspace and enter a name, for example `save workspace Study`. In Vietnamese use `lưu bối cảnh Học tập`, in Polish `zapisz przestrzeń Nauka`. Type the saved name to restore, or choose **Open with Focus** to start the configured Focus duration (an existing timer is kept). Saving an existing name is explicitly labelled Replace workspace; Delete workspace removes the saved layout only.
+Smooth reuses matching windows, launches missing apps, and restores their relative work-area positions on each display; if a display is unavailable it uses the primary display. It never closes other windows. Elevated, fullscreen, hung, unavailable or noncompliant windows are reported as skipped. Up to 24 contexts with 64 windows each are supported. Window titles (for matching), app identity and placement are stored locally through DPAPI; document contents, browser tabs and sessions are not restored. Single-instance apps may not open enough separate windows.
+
 **Alt+Tab** shows live windows. Type to filter or press a number to jump. Hover over a window and click **×**
 to close it, or press <kbd>Delete</kbd> to close the selected window.
 
