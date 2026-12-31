@@ -17,6 +17,10 @@ Smooth Pro là bản phát triển cộng đồng dựa trên [Smooth của furs
 
 Ứng dụng thay thế Taskbar, menu Start, Alt+Tab và bảng cài đặt nhanh trên Windows. Giao diện được viết bằng Rust và dùng bộ dựng giao diện của Windows. Ứng dụng không yêu cầu tài khoản hoặc dịch vụ chạy nền.
 
+## Cập nhật đáng chú ý
+
+Xem [PROJECT_UPDATES.md](PROJECT_UPDATES.md) để theo dõi các thay đổi chính, tác động đối với người dùng, phần đã kiểm thử và các lưu ý quan trọng. Lịch sử phát hành theo phiên bản nằm trong [CHANGELOG.md](CHANGELOG.md).
+
 ## Tính năng chính
 
 - **Taskbar tùy chỉnh** có các ô hiển thị ứng dụng, ngày và thời tiết, CPU, GPU, RAM, ổ đĩa, mạng, giới hạn AI, hoạt động GitHub và thời gian sử dụng. Bạn có thể kéo để đổi thứ tự, chỉnh vị trí, tự động ẩn hoặc chỉ hiển thị trên màn hình chính.
