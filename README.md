@@ -31,6 +31,12 @@ Xem [PROJECT_UPDATES.md](PROJECT_UPDATES.md) để theo dõi các thay đổi ch
 - **Cài đặt nhanh** điều khiển Wi-Fi, Bluetooth, âm lượng từng ứng dụng, độ sáng và chế độ nguồn.
 - **Hỗ trợ tiếng Việt**, tiếng Anh và tiếng Ba Lan trong giao diện. Để chọn tiếng Việt, vào *Settings → General → Language → Tiếng Việt*.
 
+### Nhận tiền bằng VietQR
+
+Nhấp chuột phải vào **pill** (ô Home giữa thanh tác vụ) → **Nhận tiền bằng VietQR**. Nhập tên ngắn, mã ngân hàng hoặc BIN trong danh sách ngoại tuyến, ví dụ `VCB`, rồi kiểm tra tên ngân hàng hiện ra. Nhập số tài khoản (tối đa 19 chữ số, giữ cả số 0 ở đầu). Có thể điền thêm số tiền VND nguyên dương, tối đa 13 chữ số, và nội dung không dấu, tối đa 25 ký tự ASCII.
+
+Bấm **Tạo VietQR** để người chuyển quét mã. Nếu để trống số tiền, người chuyển tự nhập. Ứng dụng tạo mã ngoại tuyến, không tra cứu chủ tài khoản hay xác nhận giao dịch. Hãy đối chiếu tên người nhận và số tiền trong ứng dụng ngân hàng trước khi chuyển.
+
 ## Cài đặt và dùng thử
 
 Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Tải bản phát hành mới nhất từ dự án Smooth Pro](https://github.com/100dayvibecoding/smooth-pro/releases/latest). Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.
@@ -40,6 +46,8 @@ Nếu muốn tự biên dịch, cần Rust với bộ công cụ MSVC x64, Visua
 ## Quyền riêng tư và khôi phục Taskbar
 
 Ứng dụng không có telemetry và không yêu cầu tài khoản. Tính năng kiểm tra cập nhật, thời tiết, lịch trực tuyến và các nguồn giới hạn AI chỉ liên hệ dịch vụ tương ứng khi được bật hoặc cấu hình. Lịch sử clipboard được bảo vệ bằng Windows DPAPI cho tài khoản đang dùng.
+
+Khi tạo VietQR, ứng dụng dùng Windows DPAPI để mã hóa mã ngân hàng và số tài khoản gần nhất trong `vietqr.dat`. Đóng bảng sẽ xóa số tiền và nội dung khỏi biểu mẫu. Chọn **Xóa tài khoản đã lưu** để xóa thông tin trên máy. Chế độ trình chiếu ẩn lệnh VietQR và đóng bảng đang mở. Người nhìn thấy mã QR có thể đọc thông tin nhận tiền trong mã.
 
 Smooth Pro lưu trạng thái Taskbar trước khi ẩn. Nếu ứng dụng dừng bất thường, tiến trình bảo vệ sẽ khôi phục Taskbar. Bạn cũng có thể chạy `smooth --restore` khi cần.
 

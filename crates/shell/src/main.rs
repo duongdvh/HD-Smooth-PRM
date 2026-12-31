@@ -25,6 +25,7 @@ mod take;
 mod ui;
 mod uia;
 mod update;
+mod vietqr;
 mod views;
 mod win;
 
