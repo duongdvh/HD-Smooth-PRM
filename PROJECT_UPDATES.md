@@ -4,6 +4,12 @@
 
 Tài liệu này nêu các thay đổi đáng chú ý của **HD-Smooth-PRM** để người dùng và người phát triển theo dõi. Lịch sử phiên bản và ghi chú phát hành đã có trong [CHANGELOG.md](CHANGELOG.md); không coi những thay đổi tài liệu dưới đây là một bản phát hành phần mềm.
 
+## 2026-12-31 — Nghiệm thu tích hợp Phần 1–5
+
+[PR #8](https://github.com/duongdvh/HD-Smooth-PRM/pull/8) ghép năm PR tính năng. Khi bật Presentation, ứng dụng đóng bảng VietQR và xóa mã cùng các trường nhập trước khi bắt đầu đếm ngược.
+
+Trên Linux, bản ghép `9d411e1` đạt format toàn workspace, Clippy của smooth-core và 258 test của crate này (252 unit test, 6 test tích hợp). Ca kiểm thử tương tác còn mở trên Windows gồm dán văn bản sang ứng dụng khác, quan sát VietQR khi bật Presentation, nhận nhắc lịch lúc 08:00 UTC+7, khôi phục sau khi rút màn hình và đo độ trễ hook với bàn phím có AltGr.
+
 ## 2026-12-31 — Tài liệu dự án và ghi nhận nguồn gốc
 
 ### Điểm cập nhật chính
