@@ -10,6 +10,23 @@ Tài liệu này nêu các thay đổi đáng chú ý của **HD-Smooth-PRM** đ
 
 Trên Linux, bản ghép `9d411e1` đạt format toàn workspace, Clippy của smooth-core và 258 test của crate này (252 unit test, 6 test tích hợp). Ca kiểm thử tương tác còn mở trên Windows gồm dán văn bản sang ứng dụng khác, quan sát VietQR khi bật Presentation, nhận nhắc lịch lúc 08:00 UTC+7, khôi phục sau khi rút màn hình và đo độ trễ hook với bàn phím có AltGr.
 
+## 2026-12-31 — Phần 0 · Kiểm tra thanh bị bóp ngang sau khi màn hình thức dậy
+
+### Điểm cập nhật chính
+
+Chưa tái hiện được [lỗi #5 của Smooth Pro](https://github.com/100dayvibecoding/smooth-pro/issues/5) trên HD-Smooth-PRM 1.2.2 (`a2bacfc`). Báo cáo gốc trên bản MSI 1.0.8 mô tả chữ và biểu tượng bị hẹp trong khi khung pill giữ nguyên. Mã ứng dụng vẫn giữ nguyên.
+
+### Điều đáng chú ý
+
+Trong `crates/shell/src/app.rs`, khi màn hình bật lại, `Ev::Visible(true)` lên lịch `Tick::Look`. Khi máy thức dậy, `Ev::Resumed` lên lịch `Tick::Display`. Chưa có bằng chứng cho thấy sự khác biệt này gây lỗi. Việc ép dựng lại toàn bộ thanh có thể làm đóng bảng đang mở.
+
+### Kiểm tra
+
+- Windows 11 build 26300.10253, một màn hình 1920×1080 ở 125%, thanh ở cạnh trên. Đã chạy `--try`, thoát bằng `--quit` và xem ảnh `--render taskbar` sáng, tối.
+- Trên bản sao tạm với dữ liệu mẫu, đã mô phỏng tắt/bật màn hình, máy thức dậy và hai thứ tự nhận thông báo thay đổi màn hình. Đã thử thêm các mức 100%, 150%, 200% rồi trở về 125%. Kích thước lớp hiển thị và bề mặt vẽ của chữ, biểu tượng ứng dụng và khay hệ thống đều khớp với ban đầu trong cả hai giao diện.
+- Rust 1.101.0 Windows GNU. `cargo fmt --all`, `cargo clippy --workspace --all-targets` và build thành công. Bản thử có cảnh báo thiếu tài nguyên biểu tượng. `cargo test --workspace` với thư mục tạm riêng có 395 bài kiểm thử đạt, 3 bài được đánh dấu bỏ qua.
+- Chưa kiểm tra ngủ/thức thật, thay thế thanh tác vụ Windows, màn hình HDMI hoặc hình ảnh thực tế trên màn hình sau khi thức dậy. Kết quả mô phỏng chưa đủ để kết luận lỗi đã hết.
+
 ## 2026-12-31 — Tài liệu dự án và ghi nhận nguồn gốc
 
 ### Điểm cập nhật chính
@@ -82,6 +99,61 @@ Hiển thị phím mặc định tắt và chỉ bật trong phiên người dù
 - Test lọc tổ hợp red/green (1 failed trước triển khai, sau đó 2 đạt), test mailbox 1 đạt, test UI state 1 đạt. `cargo test --workspace --all-features --locked`: 398 đạt, 3 ignored, 1 failed ở `install::tests::startup_shortcut_migration_and_repair_respect_opt_in` (HRESULT 0x80004005, không xác minh được shortcut). Chạy riêng đúng test trên main chưa thay đổi (a2bacfc) tái hiện cùng lỗi ở install.rs:544, không phải hồi quy từ Phần 5.
 - Render 24 ảnh Direct2D: pill đếm ngược, trạng thái đang bật, tổ hợp giả, Settings General/Context/Privacy, cả VI/PL và sáng/tối; kiểm tra trực quan chữ và bố cục. Bản `--try` với SMOOTH_HOME riêng, SMOOTH_TEST=1, một màn hình: 0 ms CPU tăng trong mẫu nhàn rỗi 10 giây sau 5 giây khởi động (không cài hook, không đo độ trễ hook).
 - Chưa kiểm thử hook trực tiếp bằng các phím thật của người dùng, độ trễ hook trên thiết bị vật lý, DPI vật lý hoặc MSVC. Không thao tác phím người dùng trong quá trình kiểm thử.
+
+## 2026-12-31 — PHẦN 6: Công cụ xử lý ảnh từ pill
+
+### Điểm cập nhật chính
+- Kéo thả nhóm 1–20 ảnh vào pill: vẫn giữ nhóm gốc trong khay tạm, rồi cho phép nén JPEG 75%, thu nhỏ cạnh dài 1280/1920 px thành PNG hoặc gộp mỗi ảnh thành một trang A4 PDF theo thứ tự thả. Nhóm ảnh trong Win+V có thêm Công cụ ảnh để dùng lại; nhóm tệp hỗn hợp và các vị trí thả khác giữ hành vi cũ.
+- Dùng WIC sẵn có và worker nền COM, không thêm dependency hoặc gửi dữ liệu lên mạng; kết quả vào thư mục mới `Smooth output` cạnh ảnh đầu tiên, cất thành nhóm riêng trong stash. Tạo file độc quyền, không ghi đè nguồn hay kết quả trước. Có báo số file tạo, bỏ qua, lỗi; bổ sung tiếng Việt và Ba Lan.
+
+### Điều đáng chú ý
+- Giới hạn 128 MiB và 40 MP mỗi nguồn, codec WIC có sẵn; chỉ lấy frame đầu, áp dụng hướng EXIF nếu đọc được, không sao chép metadata. PNG giữ alpha, JPEG/PDF dùng nền trắng; nếu JPEG không nhỏ hơn thì bỏ qua. PDF dùng JPEG 85%, cạnh dài tối đa 2400 px, dữ liệu JPEG tối đa 64 MiB, tạo đủ trang hoặc không tạo PDF. Không tự chạy khi thả; chỉ xử lý sau khi người dùng chọn thao tác.
+
+### Kiểm tra
+- Windows x64, Rust stable GNU, offline: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`, `cargo build -p smooth-shell --locked` đều đạt (build cảnh báo công cụ tạo icon không có).
+- `cargo test --workspace --all-features --locked`: 397 đạt, 3 ignored, 1 lỗi; cả 3 test mới đạt (lọc nhóm, thứ tự trang/xref, WIC với ảnh PNG giả, JPEG/PNG, bảo toàn byte nguồn/thư mục cũ, chống ghi đè và PDF lỗi không tạo dở). Lỗi `install::tests::startup_shortcut_migration_and_repair_respect_opt_in` (`0x80004005`, không xác minh được shortcut) đã tái hiện trên main chưa sửa ở phần trước, không thuộc tính năng này.
+- Render native `--render menu-file-tools`: VI/PL sáng/tối và trạng thái hoàn tất VI sáng, 5 ảnh đều tạo thành công và kiểm tra trực quan chữ vừa menu. Chưa kéo thả Explorer trực tiếp trên màn hình thật, chưa thử đa màn hình/DPI vật lý, codec tùy chọn/ảnh EXIF đặc biệt, trình đọc PDF độc lập hoặc build MSVC/MSI.
+
+## 2026-12-31 — PHẦN 7: Lời bài hát (LRCLIB)
+
+### Điểm cập nhật chính
+
+- Bật tùy chọn lời bài hát trong Cài đặt → Home. Pill hiện dòng đồng bộ với vị trí phát; tab lời bài hát của Home cho xem các dòng, cuộn và tua tới dòng có mốc thời gian nếu trình phát hỗ trợ. Lời không đồng bộ chỉ hiện trong Home.
+- Tích hợp bằng bộ theo dõi media, lịch đánh thức và WinHTTP sẵn có; không thêm dependency. Tham khảo và ghi công [fursonek/smooth v0.7.1](https://github.com/fursonek/smooth/tree/v0.7.1) (GPL-3.0), đặc biệt bộ phân tích LRC và đối chiếu thời lượng.
+
+### Điều đáng chú ý
+
+- Mặc định tắt (kể cả cấu hình cũ); khi bật, tên bài và nghệ sĩ được gửi tới lrclib.net để tìm lời. Presentation mode ẩn lời, ngừng yêu cầu mới; kết quả truy vấn đang chạy nếu có bị bỏ qua. Không ghi lời xuống đĩa.
+- Chỉ tra bài có thời lượng từ 1 tới 1200 giây khi đang phát, đối chiếu sai lệch tối đa 3 giây, tối đa 512 KiB phản hồi; không tự lặp truy vấn lỗi cho cùng bài. Kết quả đến muộn không được gắn với bài mới.
+- Bổ sung chuỗi tiếng Việt và Polish; không thay đổi điều khiển nhạc, ưu tiên thông báo/hẹn giờ hiện có.
+
+### Kiểm tra
+
+- Windows, Rust GNU: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` và `cargo build -p smooth-shell --locked` đều đạt.
+- `cargo test --workspace --all-features --locked`: 402 đạt, 3 ignored, 1 lỗi sẵn có trên main: `install::tests::startup_shortcut_migration_and_repair_respect_opt_in` (HRESULT 0x80004005, không xác minh được shortcut); 8 test lời bài hát đạt, chỉ dùng lời giả.
+- Render native: 17 ảnh (Home, pill, cài đặt Home và Privacy, sáng/tối VI/PL, thêm Home Presentation); kiểm tra đại diện cho giao diện hai ngôn ngữ, hai theme, dòng hiện tại và việc ẩn tab lời. Đo thử `--try` với `SMOOTH_TEST=1`, thư mục dữ liệu riêng, bật lời: 0,047 giây CPU trong 8,018 giây (0,58% một lõi), sau 7 giây khởi động. Đây là số đo ngắn trong chế độ thử, không phải benchmark khi phát nhạc.
+- Chưa thử gọi LRCLIB thật, đồng bộ với trình phát thật, tương tác cuộn/tua bằng chuột, UI Automation, nhiều màn hình/DPI hay build MSVC/installer. Không dùng lời bài hát thật trong các mẫu kiểm thử. Không tạo tag hay phát hành.
+
+## 2026-12-31 — PHẦN 8: Desktop ảo trên Taskbar
+
+### Điểm cập nhật chính
+
+- Vào Cài đặt → Widget → Desktop ảo → Hiện trên Taskbar để bật ô số desktop hiện tại/tổng số (mặc định tắt, giữ bố cục cũ). Bấm mũi tên hoặc lăn chuột trên ô để chuyển một desktop liền kề; không vòng qua đầu/cuối.
+- Bấm số giữa để mở bảng điều khiển, vẫn dùng được khi ô thu gọn hoặc vào menu tràn. Dùng vị trí, thứ tự, màu và cấu hình từng màn hình sẵn có. Bổ sung nhãn VI/PL và nhãn hỗ trợ điều hướng.
+- Tham khảo [fursonek/smooth v0.7.1](https://github.com/fursonek/smooth/tree/v0.7.1), GPL-3.0, cho cách đọc dữ liệu desktop và chờ thay đổi Registry; không thêm dependency.
+
+### Điều đáng chú ý
+
+- Chỉ đọc Registry do Explorer quản lý, không ghi Registry hay dùng COM riêng/injection code vào tiến trình khác. Dùng phím tắt gốc Win+Ctrl+mũi tên thông qua SendInput có dấu của ứng dụng khi người dùng bấm hoặc cuộn. Không thay Win+Tab, không tạo/xóa desktop, không tự chuyển.
+- Không giả lập số desktop hiện tại khi thiếu danh sách hoặc bản ghi không nhất quán; hiện dấu gạch và không gửi phím. Không cập nhật lạc quan khi gửi phím thành công; chờ bản ghi Explorer. Đọc dữ liệu theo phiên Windows; đường dẫn Registry không được Microsoft công bố ổn định. Trình theo dõi ngừng khi ô/bảng điều khiển không cần, không thêm polling.
+- Không hỗ trợ desktop độc lập theo màn hình; phiên bản Windows khác, dữ liệu không có, màn hình bảo mật, quyền cao hơn hoặc phím bổ trợ đang giữ có thể làm thao tác không khả dụng. Xem giới hạn tại docs/DESIGN.md.
+
+### Kiểm tra
+
+- Windows Rust GNU: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`, `cargo build -p smooth-shell --locked` đều đạt. Build báo thiếu công cụ nhúng icon trong môi trường GNU, không cản trở biên dịch.
+- `cargo test --workspace --all-features --locked`: 399 đạt, 3 ignored, 1 lỗi đã có trên main: `install::tests::startup_shortcut_migration_and_repair_respect_opt_in` (HRESULT 0x80004005, không xác minh được shortcut). 5 test mới đạt: parse/biên, dữ liệu không hợp lệ, wheel, vòng đời watcher chỉ đọc, bố cục và menu tràn; thêm assertion tìm Settings.
+- 17 lượt render native đạt (tile, bảng điều khiển, thiếu dữ liệu, Settings VI/PL sáng/tối và tile 150% DPI); kiểm tra đại diện bằng ảnh. Đo `--try` với `SMOOTH_TEST=1`, thư mục riêng và widget bật: 0,000 giây CPU được ghi nhận trong 8,013 giây sau 7 giây khởi động (đo ngắn, không phải benchmark).
+- Máy thử có khóa Explorer nhưng không có khóa VirtualDesktops; watcher nhận và dừng được, dữ liệu UI dùng mẫu giả. Chưa kiểm tra chuyển desktop thật, hành vi thực tế trên nhiều màn hình/DPI, UI Automation/chuột/bàn phím trực tiếp hay MSVC/installer. Không tạo/đóng desktop thật, không đổi cấu hình Windows, không tag/phát hành.
 
 ## Mẫu ghi chú cho các thay đổi tiếp theo
 

@@ -126,6 +126,7 @@ pub enum Island {
     Timer,
     Wallpaper,
     Tray,
+    Desktops,
 }
 
 impl Island {
@@ -152,6 +153,7 @@ impl Island {
         Island::Media,
         Island::Timer,
         Island::Tray,
+        Island::Desktops,
     ];
     pub fn system(self) -> bool {
         matches!(self, Island::Tray | Island::Status)
@@ -860,9 +862,9 @@ impl Bar {
     pub fn reset_order(&mut self) {
         use Island::*;
         let default = if self.geometry.anchors.is_empty() {
-            [Disk, Network, Bluetooth, Memory, Cpu, Gpu, Github, ScreenTime, Wallpaper, Media, Timer, Pill, Apps, Ai, Tray, Status]
+            [Disk, Network, Bluetooth, Memory, Cpu, Gpu, Github, ScreenTime, Wallpaper, Media, Timer, Pill, Apps, Ai, Desktops, Tray, Status]
         } else {
-            [Pill, Apps, Cpu, Memory, Gpu, Disk, Network, Bluetooth, Ai, Media, Github, ScreenTime, Wallpaper, Timer, Tray, Status]
+            [Pill, Apps, Cpu, Memory, Gpu, Disk, Network, Bluetooth, Ai, Media, Github, ScreenTime, Wallpaper, Timer, Desktops, Tray, Status]
         };
         let rank = |i: &Island| default.iter().position(|d| d == i);
         if self.resource_cluster {
@@ -980,6 +982,7 @@ pub struct Home {
     pub media: bool,
     /// Empty follows the Windows media session. Session numbers are temporary.
     pub media_source: String,
+    pub lyrics: bool,
     pub timer: bool,
     pub stash: bool,
     pub todo: bool,
@@ -1139,7 +1142,7 @@ impl Default for Bar {
 }
 impl Default for Home {
     fn default() -> Self {
-        Self { media: true, media_source: String::new(), timer: true, stash: true, todo: true, notifications: true, calendar: true, focus_minutes: 25 }
+        Self { media: true, media_source: String::new(), lyrics: false, timer: true, stash: true, todo: true, notifications: true, calendar: true, focus_minutes: 25 }
     }
 }
 impl Default for WeatherCfg {

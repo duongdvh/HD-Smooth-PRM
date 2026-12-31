@@ -293,6 +293,7 @@ pub fn island_name(i: Island) -> &'static str {
         Island::Media => tr("Music"),
         Island::Timer => tr("Timer"),
         Island::Wallpaper => tr("Wallpaper"),
+        Island::Desktops => tr("Virtual desktops"),
     }
 }
 
@@ -312,6 +313,7 @@ pub(super) fn tile(i: Island) -> (char, &'static str) {
         Island::Media => (g::PLAY, tr("Music")),
         Island::Timer => (g::TIMER, tr("Timer")),
         Island::Wallpaper => (g::PICTURE, island_name(i)),
+        Island::Desktops => (g::APPS, island_name(i)),
         Island::Tray => (g::UP, island_name(i)),
         Island::Status => (g::CLOCK, island_name(i)),
     }
@@ -694,6 +696,7 @@ fn rows(l: &mut List, p: Page) {
             l.toggle("T3 Code", "", tile.agents, |c| c.bar.home_tile.agents ^= true);
             l.section(tr("What the pill opens"));
             l.toggle(tr("Music"), "", cfg.home.media, |c| c.home.media ^= true);
+            l.toggle(tr("Lyrics"), tr("Sends song title and artist to lrclib.net"), cfg.home.lyrics, |c| c.home.lyrics ^= true);
             l.toggle(tr("Timer and focus"), "", cfg.home.timer, |c| c.home.timer ^= true);
             l.toggle(tr("Stash"), tr("Remembers what you copied"), cfg.home.stash, |c| c.home.stash ^= true);
             l.toggle(tr("To do"), "", cfg.home.todo, |c| c.home.todo ^= true);
@@ -826,6 +829,7 @@ fn rows(l: &mut List, p: Page) {
                 l.note(tr("GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser."));
             }
             l.note(tr("When enabled, Antigravity checks your quotas online using the account signed in to the agy CLI."));
+            l.note(tr("Lyrics are off by default. If enabled, song titles and artists are sent to lrclib.net. Presentation mode hides lyrics and stops new requests."));
             l.button(tr("Your data"), "", tr("Open folder"), Act::Url(smooth_platform::util::data_dir().to_string_lossy().into_owned()));
         }
         Page::Diagnostics => diagnostics::rows(l),

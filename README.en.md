@@ -57,7 +57,7 @@ three speeds.
 notification, a volume change, a microphone or camera in use, a login code to copy. Click it and it becomes the home panel:
 
 - player with seeking, timer and focus mode;
-- stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program;
+- stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program; drop 1–20 images to get optional offline image tools (see below);
 - to-do list, notifications, calendar. “Dentist at 3 pm tomorrow” is enough to add an event.
 
 **Receive with VietQR.** Right-click the pill and choose **Receive with VietQR**. Enter a bank short name, code (e.g. `VCB`) or BIN from the offline list and check the bank shown. Enter the account number (up to 19 digits, including any leading zeros). Optionally enter a positive whole VND amount of up to 13 digits and an unaccented note of up to 25 printable ASCII characters.
@@ -138,6 +138,10 @@ Drag a tile on the bar, or use *Move left* and *Move right* in its menu. In *Set
 a row and then its destination, or use the arrows. Press <kbd>Esc</kbd> to cancel. The same page lets you lock dragging
 on the bar, adjust spacing, switch to compact readings and bring back hidden widgets.
 
+**Virtual desktops.** Enable *Settings → Widgets → Virtual desktops → Show on the bar* (off by default).
+The number shows the current desktop and total count. Click the left/right arrows or scroll on the tile to switch one desktop at a time without wrapping. Click the number to open the controls, including when the tile is folded or in the overflow menu.
+Win+Tab remains Windows' Task View. If Explorer does not expose the desktop information, the tile shows a dash and switching is unavailable.
+
 To use Vietnamese, select *Settings → General → Language → Tiếng Việt*.
 
 Turn on *Settings → Taskbar → Floating panels* to open Start, search, quick settings and other panels above the bar without moving its icons.
@@ -158,6 +162,16 @@ The calendar in Home and Win+N also displays Vietnamese lunar dates (UTC+7, offl
 Select a day, optionally type a title in the add-event field, then choose **Add lunar reminder (title above)** and select an annual anniversary, monthly lunar day 1 or monthly full moon (day 15). Monthly reminders include leap months, and the calendar selects the first occurrence on or after the chosen day. Annual reminders require the exact lunar day, month and leap status; years without that date are skipped. Deleting an occurrence deletes the series.
 The pill reminds once per due Vietnamese day from 08:00, while Smooth is running with notification popups enabled. Focus, Do not disturb and Presentation mode defer reminders; missed days are not replayed. Reminders are kept locally with personal events.
 Right-click the clock for the Windows notification centre. Select the far right corner to show or restore the desktop.
+
+### Image tools on the pill
+
+Drop 1–20 image files on the pill and choose **Compress to JPEG (75%)**, resize the long side to **1280/1920 px (PNG)**, or **Merge images into PDF** (one A4 page per image, in drop order). Choose **Keep in stash** to skip processing; the original group is always stashed as before. Right-click an image-file group in Win+V to reopen Image tools. Mixed or non-image groups keep the existing stash behavior.
+
+Results go in a fresh `Smooth output` (or numbered) folder beside the first source and appear in the stash. Sources and previous results are never overwritten. Processing uses the installed Windows WIC codecs offline (HEIC/AVIF require the corresponding codec); limits are 40 megapixels and 128 MiB per source. Compression skips a result that is not smaller, PNG resize keeps transparency and never upscales; JPEG/PDF composite transparency on white. Only the first frame is used and metadata is not copied. PDF caps each image at 2400 px on the long side and fails as a whole if any image fails.
+
+### Lyrics (LRCLIB)
+
+Off by default. Enable **Settings → Home → Lyrics** to send the song title and artist to `lrclib.net`. When timed lyrics are available, the activity pill shows the current line; the Home Lyrics tab lets you scroll or page through all lines. Plain lyrics are shown in Home only. Presentation mode hides lyrics and stops future requests (an already-started request may finish but its result is discarded). Lyrics are held in memory only. Based on [Smooth v0.7.1 by fursonek](https://github.com/fursonek/smooth/tree/v0.7.1), GPL-3.0.
 
 ## Your taskbar always comes back
 

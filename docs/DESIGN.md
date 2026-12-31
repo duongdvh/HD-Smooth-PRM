@@ -156,6 +156,14 @@ mouse from ours, or the bar would stand still for as long. Only copying is offer
 The picture on the pointer is ours: Windows draws one only over programs that ask for it, and none on the way there. It leans back from the way it
 goes, and a screenshot that nobody took flies back into the pill.
 
+## Dropped image tools
+
+Dropped image groups still enter the stash first. The pill offers optional operations for all-image groups of up to 20 paths. `core/file_tools.rs` defines eligibility, operations and the bounded image-only PDF; `platform/file_tools.rs` runs on a single background COM worker, reusing WIC for first-frame decoding, best-effort EXIF orientation, PNG and JPEG encoding. It never writes to a source path: each invocation creates a new output directory next to the first source, and files are created exclusively. Outputs return to the stash as a separate group. Mixed drops, text and ordinary stash actions are unchanged. No network, new dependency, shell command or automatic conversion is involved.
+
+## Lyrics
+
+Opt-in `home.lyrics` gates the LRCLIB lookup and all text display, including in Presentation mode. The parser, query normalization and duration matching in `core/lyrics.rs` are adapted from [fursonek/smooth v0.7.1](https://github.com/fursonek/smooth/blob/v0.7.1/crates/core/src/lyrics.rs), GPL-3.0. A single HTTPS worker searches by title and artist after a 1.2-second delay; the response is capped at 512 KiB. Its generation is invalidated on song change, opt-out or Presentation mode. No disk cache, retries on the same track, or work when idle. A timed line schedules the next visible change; the Home tab uses existing list scrolling/paging. Plain lyrics remain Home-only. LRCLIB can log metadata and request information; see its [privacy policy](https://lrclib.net/privacy).
+
 ## Taskbar
 
 1. `hide` writes the current state of the taskbar to `taskbar.txt`, then sets it to hide itself and hides its windows. While the file
@@ -314,8 +322,24 @@ Every file is written next to the old one and then swapped in, so a power cut le
 - `SMOOTH_SCREEN=1` uses that monitor only, counted from 0; `1,2` uses both. `SMOOTH_TEST=1` is for automatic checks: the program takes neither the focus nor the clipboard.
 - `cargo run -p smooth-platform --example probe -- <part>` prints what the platform layer sees.
 
+## Virtual desktops
+
+The opt-in tile shows the current desktop number and total, with adjacent switch buttons and wheel navigation.
+It reuses the read-only registry notification technique from [fursonek/smooth v0.7.1](https://github.com/fursonek/smooth/tree/v0.7.1) (GPL-3.0).
+The watcher sleeps in `WaitForMultipleObjects`, posts only changed readings, and stops when the tile and its controls are not needed.
+No registry values are written. The shell never guesses the current desktop from a missing or malformed list.
+
+The public [IVirtualDesktopManager](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-ivirtualdesktopmanager) cannot switch the active desktop.
+Only an explicit click or wheel notch requests one adjacent switch, through the existing marked `SendInput` implementation of the documented Win+Ctrl+Left/Right shortcuts.
+This is simulated keyboard input, not code injection into another process. There is no private COM interface, DLL injection, registry write, desktop creation/deletion, replacement of Win+Tab or automatic switching.
+The display updates from Explorer, not from assuming that a shortcut succeeded. Secure desktops, elevated windows, held modifiers or policies can block the shortcut.
+
+**Limitations:** Explorer's HKCU VirtualDesktops values are undocumented and may be absent or moved on particular Windows versions or sessions (including older Windows 10 layouts).
+When missing/inconsistent, the tile shows unavailable and refuses to switch. Windows manages virtual desktops across displays; the tile does not offer independent desktops per monitor.
+The numeric layout is stable, folds to a control button or moves to the existing overflow when space is tight; switch again with the next action, no wrap-around.
+
 ## Left out on purpose
 
 - An assistant to chat with: not before 1.0. It needs keys, a renderer for answers, and a good reason to be in a shell.
 - Updates that install themselves: a shell should not restart in the middle of something.
-- Replacing Win+Tab and virtual desktops: Windows has no public interface for them.
+- Replacing Win+Tab: Windows has no public interface for its Task View; the desktop tile only requests native adjacent switches.

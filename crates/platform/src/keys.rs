@@ -269,6 +269,24 @@ pub fn toggle_desktop() {
     }
 }
 
+/// Request one native virtual desktop switch after an explicit user action.
+// Reuse our input marker so our hook doesn't consume the Windows shortcut.
+pub fn desktop_step(right: bool) -> bool {
+    if [VK_LWIN, VK_RWIN, VK_SHIFT, VK_CONTROL, VK_MENU, VK_LEFT, VK_RIGHT].iter().any(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0) {
+        return false;
+    }
+    let key = if right { VK_RIGHT } else { VK_LEFT };
+    let input = [press(VK_LWIN, false), press(VK_LCONTROL, false), press(key, false), press(key, true), press(VK_LCONTROL, true), press(VK_LWIN, true)];
+    let sent = unsafe { SendInput(&input, size_of::<INPUT>() as i32) };
+    if sent > 0 && sent < input.len() as u32 {
+        // Recover any downs from a partial submission.
+        unsafe {
+            SendInput(&[press(key, true), press(VK_LCONTROL, true), press(VK_LWIN, true)], size_of::<INPUT>() as i32);
+        }
+    }
+    sent == input.len() as u32
+}
+
 /// Press Ctrl+V for the user.
 pub fn paste() {
     unsafe {

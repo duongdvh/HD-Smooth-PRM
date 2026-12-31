@@ -110,6 +110,7 @@ fn results(query: &str) -> Vec<(Page, &'static str, Option<Island>)> {
             Island::Gpu => "gpu đồ họa vram card nhiệt độ graphics temperature",
             Island::Memory => "ram bộ nhớ đồ thị",
             Island::Ai => "codex claude ai reset hạn mức",
+            Island::Desktops => "virtual desktops desktop ảo man hinh ao pulpity wirtualne win+tab",
             _ => island_name(i),
         };
         add(Widgets, "Show on the bar", &format!("widget ẩn hiện {extra}"), Some(i));
@@ -134,6 +135,7 @@ pub(super) fn rows(l: &mut List) {
 
 #[test]
 fn common_queries_reach_their_controls() {
+    assert!(results("desktop ao").iter().any(|(_, _, i)| *i == Some(Island::Desktops)));
     for (q, expected) in [
         ("độ mờ", "Background opacity"),
         ("trong suot", "Background opacity"),

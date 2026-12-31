@@ -21,11 +21,25 @@ use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 
+/// A bounded lookup on a worker, with no disk cache or song data in logs.
+pub fn lyrics(link: &Link, generation: u64, url: String, duration: f64) {
+    let link = link.clone();
+    thread("lyrics", move || {
+        let song = os::web::fetch_as(&url, 512 * 1024, concat!("HD-Smooth-PRM/", env!("CARGO_PKG_VERSION"), " (https://github.com/duongdvh/HD-Smooth-PRM)"), |_| {}).ok().and_then(|data| {
+            let all = smooth_core::lyrics::songs(std::str::from_utf8(&data).ok()?);
+            smooth_core::lyrics::pick(&all, duration).cloned()
+        });
+        link.send(Msg::Lyrics(generation, song));
+    });
+}
+
 /// Everything that arrives from other threads.
 pub enum Msg {
     Key(os::keys::Key),
     Workspace(crate::workspace::Answer),
+    Desks(u64, Option<smooth_core::desks::Desks>),
     Track(Option<os::media::Track>),
+    Lyrics(u64, Option<smooth_core::lyrics::Song>),
     Players(Vec<os::media::Player>),
     Levels([f32; os::audio::BANDS]),
     Sound(os::audio::Sound),
@@ -39,6 +53,7 @@ pub enum Msg {
     Stats(Sample),
     Copied(Copied),
     ReadImage(u32, Option<String>),
+    FileTools(u64, os::file_tools::Report),
     /// The pointer moves with something dragged out of the stash.
     Dragged,
     /// It has been let go; `true` when somebody took it.

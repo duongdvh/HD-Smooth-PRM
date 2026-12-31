@@ -975,6 +975,12 @@ impl App {
         let Some(n) = self.index(h) else { return };
         let (x, y) = self.screens[n].point(x, y);
         let Some((slot, place)) = self.screens[n].hit(&self.st, x, y) else { return };
+        if slot == Slot::Bar(Island::Desktops) || self.panel() == Some(&What::Widget(Island::Desktops)) && slot == Slot::Pop {
+            let by = smooth_core::desks::wheel(&mut self.desk_wheel, delta);
+            self.step_desktop(by);
+            return;
+        }
+        self.desk_wheel = 0;
         if slot == Slot::Bar(Island::Apps) && self.st.cfg.bar.buttons.wheel {
             if let Some((spot, _)) = place.and_then(|p| self.screens[n].spot(slot, p)) {
                 if let Act::App(id) = &spot.act {
@@ -1680,10 +1686,29 @@ impl App {
             None => self.after(Tick::Unhover, 350),
         }
     }
-    pub fn dropped(&mut self, _h: isize, files: Vec<String>, text: Option<String>) {
+    pub fn dropped(&mut self, h: isize, at: (i32, i32), files: Vec<String>, text: Option<String>) {
         use smooth_core::stash::StashKind;
         if !files.is_empty() {
+            let offer = smooth_core::file_tools::eligible(&files) && !self.st.cfg.context.presentation;
             self.keep(StashKind::Files(files));
+            if offer {
+                let anchor = self.index(h).and_then(|n| {
+                    let s = &self.screens[n];
+                    let (x, y) = s.point(at.0, at.1);
+                    if matches!(s.hit(&self.st, x, y), Some((Slot::Bar(Island::Pill), _))) {
+                        Some((s.m.id, s.island(Island::Pill)?))
+                    } else {
+                        None
+                    }
+                });
+                if let (Some(item), Some((monitor, r))) = (self.st.stash.items.first(), anchor) {
+                    let id = item.id;
+                    self.soft = false;
+                    self.cancel(Tick::Unhover);
+                    self.open_menu(What::Menu(Menu::FileTools(id)), monitor, r.cx(), r.cy());
+                    return;
+                }
+            }
         } else if let Some(t) = text.filter(|t| !t.trim().is_empty()) {
             self.keep(StashKind::Text(t));
         }
