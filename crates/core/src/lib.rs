@@ -8,6 +8,7 @@ pub mod config;
 pub mod context;
 pub mod counters;
 pub mod date;
+pub mod desks;
 pub mod edit;
 pub mod feeds;
 pub mod gpu;

@@ -52,6 +52,7 @@ pub fn size(st: &State, ctx: Ctx, w: &What) -> (f32, f32) {
             Island::Github => (400.0, 260.0),
             Island::ScreenTime => (350.0, PAD * 2.0 + 40.0 + 60.0 + 118.0 + 8.0 + 6.0 * 38.0),
             Island::Wallpaper => (440.0, 460.0f32.min(max)),
+            Island::Desktops => (300.0, 126.0),
             Island::Apps => {
                 let n = more(st, ctx).len().max(1);
                 let cols = ((ctx.w - 44.0) / 84.0).floor().clamp(1.0, 5.0) as usize;
@@ -205,6 +206,13 @@ pub fn draw(ui: &mut Ui, w: &What) {
             ui.button(slots[1], Some(g::CAST), tr("Preferred player"), Kind::Normal, Act::Open(What::Menu(Menu::MediaSources)));
         }
         Island::ScreenTime => screen(ui, a),
+        Island::Desktops => {
+            title(ui, &mut a, tr("Virtual desktops"), "");
+            desktop_controls(ui, a.cut_top(44.0), false);
+            if st.desks.is_none() {
+                ui.center(tr("Desktop information unavailable"), a, 12.0, 400, c.dim);
+            }
+        }
         Island::Wallpaper => {
             title(ui, &mut a, tr("Wallpaper"), "");
             a.cut_top(4.0);

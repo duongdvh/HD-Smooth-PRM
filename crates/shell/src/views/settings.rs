@@ -293,6 +293,7 @@ pub fn island_name(i: Island) -> &'static str {
         Island::Media => tr("Music"),
         Island::Timer => tr("Timer"),
         Island::Wallpaper => tr("Wallpaper"),
+        Island::Desktops => tr("Virtual desktops"),
     }
 }
 
@@ -312,6 +313,7 @@ pub(super) fn tile(i: Island) -> (char, &'static str) {
         Island::Media => (g::PLAY, tr("Music")),
         Island::Timer => (g::TIMER, tr("Timer")),
         Island::Wallpaper => (g::PICTURE, island_name(i)),
+        Island::Desktops => (g::APPS, island_name(i)),
         Island::Tray => (g::UP, island_name(i)),
         Island::Status => (g::CLOCK, island_name(i)),
     }

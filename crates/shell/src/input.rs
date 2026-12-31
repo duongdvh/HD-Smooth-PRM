@@ -975,6 +975,12 @@ impl App {
         let Some(n) = self.index(h) else { return };
         let (x, y) = self.screens[n].point(x, y);
         let Some((slot, place)) = self.screens[n].hit(&self.st, x, y) else { return };
+        if slot == Slot::Bar(Island::Desktops) || self.panel() == Some(&What::Widget(Island::Desktops)) && slot == Slot::Pop {
+            let by = smooth_core::desks::wheel(&mut self.desk_wheel, delta);
+            self.step_desktop(by);
+            return;
+        }
+        self.desk_wheel = 0;
         if slot == Slot::Bar(Island::Apps) && self.st.cfg.bar.buttons.wheel {
             if let Some((spot, _)) = place.and_then(|p| self.screens[n].spot(slot, p)) {
                 if let Act::App(id) = &spot.act {

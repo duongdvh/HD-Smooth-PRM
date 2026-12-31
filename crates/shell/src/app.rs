@@ -221,6 +221,9 @@ pub struct App {
     visible: bool,
     listening: bool,
     devices_active: bool,
+    desk_watch: Option<os::desks::Watch>,
+    desk_epoch: u64,
+    pub desk_wheel: i32,
     used: (String, i64),
     /// The last notification shown, and when.
     said: (String, Instant),
@@ -338,6 +341,9 @@ impl App {
             visible: true,
             listening: false,
             devices_active: false,
+            desk_watch: None,
+            desk_epoch: 0,
+            desk_wheel: 0,
             used: (String::new(), util::now()),
             said: (String::new(), Instant::now()),
             failed: 0,
@@ -522,6 +528,19 @@ impl App {
     /// Start and stop whatever costs something, depending on what is on show.
     fn demand(&mut self) {
         let bar = self.visible && !self.game && self.screens.iter().any(|s| s.side == Side::Here);
+        let desks = !self.game
+            && self.visible
+            && (bar && self.screens.iter().any(|s| s.side == Side::Here && self.st.shows_on(s.m.id, Island::Desktops)) || self.panel() == Some(&What::Widget(Island::Desktops)));
+        if desks && self.desk_watch.is_none() {
+            self.desk_epoch = self.desk_epoch.wrapping_add(1);
+            let epoch = self.desk_epoch;
+            let link = self.link.clone();
+            self.desk_watch = os::desks::watch(std::sync::Arc::new(move |d| link.send(Msg::Desks(epoch, d))));
+        } else if !desks && self.desk_watch.take().is_some() {
+            self.desk_epoch = self.desk_epoch.wrapping_add(1);
+            self.st.desks = None;
+            self.desk_wheel = 0;
+        }
         let show_devices = !self.game
             && (matches!(self.panel(), Some(What::Quick(Quick::Bluetooth) | What::Settings(Page::SystemTray)))
                 || bar && (self.st.cfg.tray.bluetooth || self.screens.iter().any(|s| s.side == Side::Here && self.st.shows_on(s.m.id, Island::Bluetooth))));
@@ -1025,6 +1044,12 @@ impl App {
         let st = &mut self.st;
         match m {
             Msg::Key(k) => self.key(k),
+            Msg::Desks(epoch, desks) => {
+                if epoch == self.desk_epoch && self.desk_watch.is_some() && st.desks != desks {
+                    st.desks = desks;
+                    self.dirty |= topic::DESKS;
+                }
+            }
             Msg::Players(players) => {
                 st.players = players;
                 self.dirty |= topic::PLAYERS;
