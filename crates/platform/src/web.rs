@@ -37,7 +37,7 @@ fn status(code: u32) -> HRESULT {
 
 /// Reject oversized responses instead of returning a truncated file.
 pub fn fetch(url: &str, limit: usize, so_far: impl FnMut(usize)) -> Result<Vec<u8>> {
-    fetch_as(url, limit, concat!("Smooth-Pro/", env!("CARGO_PKG_VERSION")), so_far)
+    fetch_as(url, limit, concat!("Smooth-PRM/", env!("CARGO_PKG_VERSION")), so_far)
 }
 
 /// Some providers require a client contact URL in the user agent.

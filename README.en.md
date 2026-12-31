@@ -13,14 +13,16 @@
 Smooth PRM takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
 written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account.
 
-> **Smooth PRM 1.0.0** is the first planned independent release. Do not run the original Smooth Pro and Smooth PRM at the same time. Download only an MSI published on the release page.
+> **Smooth PRM 1.0.0** is the first independent release. Do not run the original Smooth Pro and Smooth PRM at the same time. Download only an MSI published on the release page.
 > [Download the latest x64 MSI](https://github.com/duongdvh/HD-Smooth-PRM/releases/latest) · [Release notes](CHANGELOG.md)
 
-## Smooth PRM / Smooth PRM (English first)
+## About Smooth PRM
 
 Smooth PRM is a community modification of [Smooth by fursonek](https://github.com/fursonek/smooth). It keeps the original project’s native Windows shell approach and extends it with additional Taskbar layout, Home, appearance, widget, tray, browser-profile, folder, preset, context-rule and MSI installation controls.
 
-**Author and maintainer:** 100dayvibecoding
+**Maintainer:** [duongdvh](https://github.com/duongdvh)
+
+**Upstream development:** [100dayvibecoding](https://github.com/100dayvibecoding/smooth-pro)
 **TikTok:** [@100dayvibecoding](https://www.tiktok.com/@100dayvibecoding)
 **Upstream source:** [github.com/fursonek/smooth](https://github.com/fursonek/smooth)
 **Modified project:** Smooth PRM, released under the applicable terms of the upstream GPL-3.0 project.
@@ -186,7 +188,7 @@ Replacing a part of the system is only acceptable if it can never leave you with
 ## Getting it
 
 Run `winver` to check your build. The `Smooth-PRM-<version>-x64.msi` installer supports Windows 11 x64 and, Windows 10 x64 build 18363 or newer in preview. It installs for the current user in
-`%LOCALAPPDATA%\Programs\Smooth PRM`. Open **Smooth PRM** from Start. The package is unsigned and Windows may show
+`%LOCALAPPDATA%\Programs\Smooth PRM`. Open **Smooth PRM** from Start. The MSI is not Authenticode-signed; updates use a separate detached signature. Windows may show
 a warning on first use.
 
 Enable *Settings → General → Start with Windows* to launch Smooth PRM when you sign in.

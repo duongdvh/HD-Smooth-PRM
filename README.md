@@ -52,7 +52,7 @@ Mặc định tắt. Vào **Cài đặt → Home → Lời bài hát** để b�
 
 ## Cài đặt và dùng thử
 
-Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Trang phát hành Smooth PRM](https://github.com/duongdvh/HD-Smooth-PRM/releases). Chỉ tải khi có tài sản MSI tại trang phát hành. Smooth PRM là sản phẩm độc lập, không nâng cấp đè Smooth Pro; hãy thoát Smooth Pro trước khi dùng. Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.
+Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Trang phát hành Smooth PRM](https://github.com/duongdvh/HD-Smooth-PRM/releases). Chỉ tải khi có tài sản MSI tại trang phát hành. Smooth PRM là sản phẩm độc lập, không nâng cấp đè Smooth Pro; hãy thoát Smooth Pro trước khi dùng. Bộ cài chưa có chữ ký Authenticode; chữ ký cập nhật được xác minh riêng bằng tệp `.msi.sig`. Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.
 
 Nếu muốn tự biên dịch, cần Rust với bộ công cụ MSVC x64, Visual Studio C++ Build Tools và .NET 10 SDK. Tại thư mục dự án, chạy `.\build-msi.ps1` trong PowerShell để tạo bộ cài trong thư mục `out`.
 

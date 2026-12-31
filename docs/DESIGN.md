@@ -270,7 +270,7 @@ or skip a particular version. Automatic work pauses during games, presentations 
    download against the signed size and SHA-256. The verified package can wait in the user's `updates` directory.
 3. A copy of the installed program runs as a helper outside the installation directory. It checks the parent, installed version
    and signature, locks the MSI against modification and signals readiness. Closing the panel or a failed save aborts the handoff.
-4. Smooth Pro backs up its configuration, saves the timer, confirms via a pipe and exits normally. The helper waits for the app
+4. Smooth PRM backs up its configuration, saves the timer, confirms via a pipe and exits normally. The helper waits for the app
    and watchdog to release their files. It runs the system `msiexec.exe /i <package> /passive /norestart`. Windows Installer handles
    rollback. The helper records the outcome, including a requested reboot, and reopens the installed program.
 
@@ -278,7 +278,7 @@ or skip a particular version. Automatic work pauses during games, presentations 
 
 Standalone builds use the original `smooth.exe` asset and GitHub's SHA-256 digest. They replace the running copy by renaming it.
 
-1. The download goes next to the program as `smooth.new.exe`, and has to answer `--version` with `Smooth Pro x.y.z`, the version it was announced as.
+1. The download goes next to the program as `smooth.new.exe`, and has to answer `--version` with `Smooth PRM x.y.z`, the version it was announced as.
    A file for another processor, or one that a virus scanner took away, fails here, while nothing has changed yet.
 2. The program is renamed to `smooth.old.exe`, the new one to `smooth.exe`.
 3. `smooth.old.exe --handover` waits for the running copy to end, starts the new one and watches it for 20 seconds. If it ends badly or has no
@@ -318,7 +318,7 @@ Every file is written next to the old one and then swapped in, so a power cut le
 - Try `settings-ai`, `widget-ai` or `taskbar` with `ai=bars|rings|tiles|compact` to preview sample quotas. Options include `detail=logos`, `square`, `openai=gpt4` and `cluster`.
 - `smooth --render layers <folder> <view>…` takes views apart: the content without the glass, icons on their own, and `layers.json` with where it all goes.
   Views can have a value there, such as `pill-volume:0.4` or `search:timer 10`. Pictures and the film are put together from these.
-- `SMOOTH_HOME` is the data folder. Two copies with different folders can run at once.
+- `SMOOTH_HOME` is the data folder. Use a separate folder with `--try` for tests; do not run two replacements for the same Windows taskbar.
 - `SMOOTH_SCREEN=1` uses that monitor only, counted from 0; `1,2` uses both. `SMOOTH_TEST=1` is for automatic checks: the program takes neither the focus nor the clipboard.
 - `cargo run -p smooth-platform --example probe -- <part>` prints what the platform layer sees.
 

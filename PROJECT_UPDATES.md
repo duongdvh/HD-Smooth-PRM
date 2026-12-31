@@ -8,6 +8,7 @@ Tài liệu này nêu các thay đổi đáng chú ý của **HD-Smooth-PRM** đ
 
 - [PR #12](https://github.com/duongdvh/HD-Smooth-PRM/pull/12) giữ lịch sử PR gốc, dùng #8 làm nền và giải quyết các đoạn xung đột của #1, #9, #10, #11. Phần 0 chưa tái hiện, phần 9 thanh dọc chưa thực hiện.
 - Chuẩn bị bộ cài Smooth PRM, khóa cập nhật riêng, phiên bản 1.0.0 và tag smooth-prm-v1.0.0; không thay tag upstream. Không chạy đồng thời hai shell thay thế Taskbar.
+- Tích hợp commit đổi tên mới nhất của PR #8 (`e8c9e8b`); giữ nhận diện sản phẩm, tác giả và user-agent. Không kế thừa phương án dùng chung dữ liệu, thư mục cài, khóa, lối tắt hay đăng ký khởi động của Smooth Pro, theo yêu cầu sản phẩm độc lập.
 - CI Windows MSVC [lượt tích hợp](https://github.com/duongdvh/HD-Smooth-PRM/actions/runs/52988161090) đạt 441 test mỗi cấu hình; [lượt chuẩn bị phát hành](https://github.com/duongdvh/HD-Smooth-PRM/actions/runs/52988610410) đạt fmt, Clippy, 442 test mỗi cấu hình (3 ignored, 0 lỗi) và build MSI x64. Test GNU cục bộ bị chặn bởi linker Unicode/dlltool. Chưa kiểm tra giao diện tương tác cuối cùng trên Windows.
 - Đã tạo khóa ký P-256 độc lập, lưu khóa riêng mã hóa trong Actions secret `SMOOTH_PRM_UPDATE_SIGNING_KEY` và commit chỉ khóa công khai. Chưa có bản sao DPAPI trên máy maintainer; không xóa/ghi đè secret. CI cho PR phát hành kiểm tra ký và xác minh gói MSI trước khi merge; workflow release kiểm tra lại trước khi công bố.
 
