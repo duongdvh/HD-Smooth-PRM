@@ -1,74 +1,111 @@
 <div align="right">
-
-[🇻🇳 **TIẾNG VIỆT**](README.md) &nbsp;·&nbsp; [🇬🇧 **ENGLISH**](README.en.md)
-
+  <a href="README.md"><img src="https://img.shields.io/badge/Tiếng_Việt-red" alt="Tiếng Việt"></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/English-blue" alt="English"></a>
 </div>
 
-<p align="center"><img src="docs/images/banner.webp" width="100%" alt="Thanh tác vụ Smooth PRM trên ba hình nền"></p>
-<h1 align="center">Smooth PRM</h1>
-<p align="center">Giao diện desktop tùy chỉnh cho Windows 11 và Windows 10 (hỗ trợ thử nghiệm).</p>
+# Smooth PRM
 
-![Giao diện tối với cài đặt nhanh, Home và menu Start](docs/images/dark.jpg)
+Giao diện desktop tùy chỉnh cho Windows 11 và Windows 10 (thử nghiệm).
 
 
-## Smooth PRM là gì?
+## Demo
 
-Smooth PRM là bản phát triển cộng đồng dựa trên [Smooth của fursonek](https://github.com/fursonek/smooth), được [100dayvibecoding](https://github.com/100dayvibecoding/smooth-pro) mở rộng. Kho lưu trữ này giữ nguyên lịch sử tác giả của hai dự án và tiếp tục phát triển tại [HD-Smooth-PRM](https://github.com/duongdvh/HD-Smooth-PRM).
+<p align="center"><img src="docs/images/banner.webp" width="880" alt="Smooth PRM"></p>
 
-Ứng dụng thay thế Taskbar, menu Start, Alt+Tab và bảng cài đặt nhanh trên Windows. Giao diện được viết bằng Rust và dùng bộ dựng giao diện của Windows. Ứng dụng không yêu cầu tài khoản hoặc dịch vụ chạy nền.
+Hình trình diễn có sẵn, xem thêm [ảnh giao diện tối](docs/images/dark.jpg).
 
-## Cập nhật đáng chú ý
+[Mở demo / xem bản phát hành](https://github.com/duongdvh/HD-Smooth-PRM/releases)
 
-Xem [PROJECT_UPDATES.md](PROJECT_UPDATES.md) để theo dõi các thay đổi chính, tác động đối với người dùng, phần đã kiểm thử và các lưu ý quan trọng. Lịch sử phát hành theo phiên bản nằm trong [CHANGELOG.md](CHANGELOG.md).
+## Mục lục
+
+- [Giới thiệu](#giới-thiệu)
+- [Tính năng chính](#tính-năng-chính)
+- [Công nghệ sử dụng](#công-nghệ-sử-dụng)
+- [Yêu cầu hệ thống và cài đặt](#yêu-cầu-hệ-thống-và-cài-đặt)
+- [Cách dùng](#cách-dùng)
+- [Cấu hình và biến môi trường](#cấu-hình-và-biến-môi-trường)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Kiểm thử](#kiểm-thử)
+- [Lộ trình](#lộ-trình)
+- [Đóng góp](#đóng-góp)
+- [Câu hỏi thường gặp](#câu-hỏi-thường-gặp)
+- [Giấy phép và liên hệ](#giấy-phép-và-liên-hệ)
+
+## Giới thiệu
+
+Dự án cộng đồng dựa trên [Smooth](https://github.com/fursonek/smooth) của fursonek và [Smooth Pro](https://github.com/100dayvibecoding/smooth-pro), do @duongdvh phát triển tiếp; thay thế Taskbar, Start, Alt+Tab và cài đặt nhanh.
 
 ## Tính năng chính
 
-- **Taskbar tùy chỉnh** có các ô hiển thị ứng dụng, ngày và thời tiết, CPU, GPU, RAM, ổ đĩa, mạng, giới hạn AI, hoạt động GitHub và thời gian sử dụng. Bạn có thể kéo để đổi thứ tự, chỉnh vị trí, tự động ẩn hoặc chỉ hiển thị trên màn hình chính.
-- **Home và vùng thông báo giữa Taskbar** hiển thị nhạc, bộ hẹn giờ, chế độ tập trung, lịch, việc cần làm, thông báo và nội dung bạn vừa sao chép.
-- **Chế độ trình chiếu**: bấm chuột phải trên pill và chọn *Chế độ trình chiếu* (hoặc Cài đặt → Chung). Sau 3 giây, pill hiện tổ hợp Ctrl, Alt hoặc Win gần nhất trong 2 giây. Bấm pill để dừng; không lưu lịch sử phím và không tự quay màn hình. AltGr, phím gõ thường, phím lặp và phím mô phỏng bị bỏ qua.
-- **Lịch sử clipboard** mở bằng <kbd>Win</kbd>+<kbd>V</kbd>, hỗ trợ văn bản, liên kết, ảnh và tệp. Có thể tìm kiếm, ghim mục thường dùng, xem mã QR của liên kết và nhận dạng chữ trong ảnh qua Windows OCR.
-- **Công cụ chữ Việt** trong <kbd>Win</kbd>+<kbd>V</kbd> chạy ngay trên máy. Nhấp chuột phải vào mục văn bản hoặc bấm biểu tượng **Aa** ở khung xem trước. Chọn sửa Telex (`tieengs Vieetj` → `tiếng Việt`), bỏ dấu, chuyển sang chữ hoa hoặc chữ thường rồi dán bằng <kbd>Ctrl</kbd>+<kbd>V</kbd>. Mục gốc và trạng thái ghim vẫn còn. Công cụ bỏ qua URL, email và đoạn mã nhận diện được. Nếu chữ không đổi, clipboard giữ nguyên.
-- **Start và tìm kiếm** mở bằng phím Windows. Tìm ứng dụng, tệp, cài đặt, phép tính và lệnh nhanh như `timer 10`.
-- **Alt+Tab** hiển thị cửa sổ đang mở với ảnh xem trước và cho phép tìm, chọn hoặc đóng cửa sổ.
-- **Cài đặt nhanh** điều khiển Wi-Fi, Bluetooth, âm lượng từng ứng dụng, độ sáng và chế độ nguồn.
-- **Hỗ trợ tiếng Việt**, tiếng Anh và tiếng Ba Lan trong giao diện. Để chọn tiếng Việt, vào *Settings → General → Language → Tiếng Việt*.
+- Taskbar tùy chỉnh, Home/pill, nhạc, focus, thông báo, task, calendar.
+- Win+V clipboard, QR, OCR và công cụ chữ Việt; VietQR offline.
+- Start/search, Alt+Tab, cài đặt nhanh, lịch âm Việt Nam, bối cảnh làm việc và Presentation mode.
+- UI tiếng Việt/Anh/Ba Lan, tiến trình bảo vệ khôi phục Taskbar.
 
-### Nhận tiền bằng VietQR
+## Công nghệ sử dụng
 
-Nhấp chuột phải vào **pill** (ô Home giữa thanh tác vụ) → **Nhận tiền bằng VietQR**. Nhập tên ngắn, mã ngân hàng hoặc BIN trong danh sách ngoại tuyến, ví dụ `VCB`, rồi kiểm tra tên ngân hàng hiện ra. Nhập số tài khoản (tối đa 19 chữ số, giữ cả số 0 ở đầu). Có thể điền thêm số tiền VND nguyên dương, tối đa 13 chữ số, và nội dung không dấu, tối đa 25 ký tự ASCII.
+Rust 1.90+, Windows Direct2D/DirectComposition, Win32, MSVC, .NET 10 SDK (MSI).
 
-Bấm **Tạo VietQR** để người chuyển quét mã. Nếu để trống số tiền, người chuyển tự nhập. Ứng dụng tạo mã ngoại tuyến, không tra cứu chủ tài khoản hay xác nhận giao dịch. Hãy đối chiếu tên người nhận và số tiền trong ứng dụng ngân hàng trước khi chuyển.
+## Yêu cầu hệ thống và cài đặt
 
-## Cài đặt và dùng thử
+Windows x64; Windows 11 hoặc Windows 10 1909/build 18363 trở lên (preview). Tải MSI từ Releases khi có. Tự build cần Rust MSVC x64, Visual Studio C++ Build Tools và .NET 10 SDK:
 
-Dự án cung cấp bộ cài MSI x64 cho Windows 11 và Windows 10 từ phiên bản 1909, build 18363, ở mức hỗ trợ thử nghiệm. [Xem các bản phát hành Smooth PRM](https://github.com/duongdvh/HD-Smooth-PRM/releases). Sau khi cài, có thể chạy `smooth.exe --try` để thử ứng dụng bên cạnh Taskbar mặc định.
+```powershell
+git clone https://github.com/duongdvh/HD-Smooth-PRM.git
+cd HD-Smooth-PRM
+cargo build -p smooth-shell --profile fast
+.\target\fast\smooth.exe --try
+.\build-msi.ps1
+```
 
-Nếu muốn tự biên dịch, cần Rust với bộ công cụ MSVC x64, Visual Studio C++ Build Tools và .NET 10 SDK. Tại thư mục dự án, chạy `.\build-msi.ps1` trong PowerShell để tạo bộ cài trong thư mục `out`.
+MSI trong `out/`; dùng `--try` trước khi thay Taskbar.
 
-## Lịch âm Việt Nam
+## Cách dùng
 
-Mở Home hoặc bấm đồng hồ (Win+N) để xem lịch dương kèm ngày âm Việt Nam theo UTC+7. Dấu `*` chỉ tháng nhuận; chọn ngày để xem đầy đủ ngày/tháng/năm âm. Lịch hỗ trợ ngày dương 1901–2100 và hoạt động offline.
+Win mở Start, Win+V clipboard, Win+A quick settings, Win+N lịch. Chuột phải pill để mở VietQR và Presentation mode; vào Settings → General → Language để chọn tiếng Việt. Xem [PROJECT_UPDATES.md](PROJECT_UPDATES.md) và [CHANGELOG.md](CHANGELOG.md).
 
-Chọn một ngày, nhập tên nhắc việc (không bắt buộc) vào ô thêm sự kiện, rồi bấm **Thêm nhắc âm lịch (tên ở trên)**. Chọn giỗ hằng năm, mùng một hoặc rằm hằng tháng. Mùng một và rằm lặp cả trong tháng nhuận; giỗ chỉ lặp đúng ngày, tháng và trạng thái nhuận đã chọn (bỏ qua năm không có ngày đó). Với nhắc hằng tháng, lịch chuyển đến kỳ đầu tiên từ ngày đã chọn. Nút xóa trên một kỳ nhắc xóa cả chuỗi.
+## Cấu hình và biến môi trường
 
-Nhắc việc xuất hiện trên pill từ 08:00 giờ Việt Nam, một lần mỗi ngày đến hạn, khi Smooth đang chạy và bật popup thông báo. Chế độ tập trung, không làm phiền và Presentation mode hoãn thông báo; không nhắc bù ngày đã qua. Các nhắc được lưu trên máy cùng sự kiện riêng; không gửi lên mạng.
-## Bối cảnh làm việc
+Thiết lập qua Settings, clipboard/VietQR và bối cảnh lưu cục bộ với DPAPI theo tài liệu dự án. Không sửa khóa ký cập nhật; đọc [DESIGN.md](docs/DESIGN.md). VietQR không xác nhận giao dịch; kiểm tra tên/số tiền tại app ngân hàng.
 
-- Trong **Start**, chọn biểu tượng **Bối cảnh làm việc** ở hàng dưới hoặc tìm "Bối cảnh". Chọn **Lưu bối cảnh**, nhập tên (ví dụ `lưu bối cảnh Học tập` hoặc `save workspace Học tập`) rồi nhấn Enter.
-- Để khôi phục, gõ tên (ví dụ `Học tập`) trong Start và chọn **Mở**, hoặc **Mở và tập trung** để bật Focus theo thời lượng đang cài. Nếu đã có bộ hẹn giờ, app giữ nguyên. Lưu lại cùng tên có nhãn ghi đè; chọn **Xóa bối cảnh** để xóa cấu hình đã lưu.
-- Smooth ưu tiên cửa sổ đang mở, chỉ mở ứng dụng còn thiếu và xếp theo tỷ lệ vùng làm việc của từng màn hình. Khi màn hình không còn kết nối, dùng màn hình chính. Không đóng cửa sổ nào. Cửa sổ admin, fullscreen, treo, không mở được hoặc không nhận bố cục sẽ được bỏ qua/báo kết quả.
-- Bối cảnh lưu tối đa 24 tên và 64 cửa sổ mỗi tên. Dữ liệu tên ứng dụng, tiêu đề cửa sổ (để ghép đúng khi có nhiều cửa sổ), vị trí và màn hình được bảo vệ bằng DPAPI trên máy. Không lưu nội dung tài liệu, tab trình duyệt hoặc phiên đăng nhập. Ứng dụng đơn phiên có thể không mở thêm đủ cửa sổ.
+## Cấu trúc thư mục
 
-## Quyền riêng tư và khôi phục Taskbar
+- `crates/core/`
+- `crates/platform/`
+- `crates/compose/`
+- `crates/motion/`
+- `docs/`
+- `Cargo.toml`
+- `build-msi.ps1`
+- `CHANGELOG.md`
+- `PROJECT_UPDATES.md`
 
-Ứng dụng không có telemetry và không yêu cầu tài khoản. Tính năng kiểm tra cập nhật, thời tiết, lịch trực tuyến và các nguồn giới hạn AI chỉ liên hệ dịch vụ tương ứng khi được bật hoặc cấu hình. Lịch sử clipboard được bảo vệ bằng Windows DPAPI cho tài khoản đang dùng. Hiển thị phím tắt khi trình chiếu chỉ hoạt động trong phiên bật thủ công; không lưu hay gửi phím đi. Chế độ riêng tư đã lưu không tự bật hiển thị phím khi khởi động lại.
+## Kiểm thử
 
-Khi tạo VietQR, ứng dụng dùng Windows DPAPI để mã hóa mã ngân hàng và số tài khoản gần nhất trong `vietqr.dat`. Đóng bảng sẽ xóa số tiền và nội dung khỏi biểu mẫu. Chọn **Xóa tài khoản đã lưu** để xóa thông tin trên máy. Chế độ trình chiếu ẩn lệnh VietQR và đóng bảng đang mở. Người nhìn thấy mã QR có thể đọc thông tin nhận tiền trong mã.
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets
+cargo test --workspace
+```
 
-Smooth PRM lưu trạng thái Taskbar trước khi ẩn. Nếu ứng dụng dừng bất thường, tiến trình bảo vệ sẽ khôi phục Taskbar. Bạn cũng có thể chạy `smooth --restore` khi cần.
+## Lộ trình
 
-## Nguồn gốc và giấy phép
+[PROJECT_UPDATES.md](PROJECT_UPDATES.md) · [CHANGELOG.md](CHANGELOG.md)
 
-Tác giả dự án gốc là [fursonek](https://github.com/fursonek/smooth). Bản Smooth Pro được [100dayvibecoding](https://github.com/100dayvibecoding/smooth-pro) phát triển tiếp. Các tác giả được ghi nhận bằng lịch sử Git thực tế và trang [Contributors](https://github.com/duongdvh/HD-Smooth-PRM/graphs/contributors). Phần mềm được phân phối theo các điều khoản áp dụng trong [LICENSE](LICENSE). Các thư viện `motion`, `shapes` và `compose` có điều khoản MIT hoặc Apache 2.0 như mô tả ở bản tiếng Anh.
+## Đóng góp
 
-[README.en.md](README.en.md) có tài liệu chi tiết về phím tắt, bố cục, nguồn dữ liệu, hướng dẫn cập nhật và giới hạn đã biết.
+[CONTRIBUTING.md](CONTRIBUTING.md). Mở issue hoặc PR, giữ phạm vi nhỏ, kiểm tra thay đổi, không commit token hoặc dữ liệu riêng tư.
+
+## Câu hỏi thường gặp
+
+**Khôi phục Taskbar?** Tiến trình bảo vệ tự phục hồi hoặc chạy `smooth --restore`. **Có hỗ trợ Linux/macOS?** Không, dùng Windows APIs.
+
+## Giấy phép và liên hệ
+
+Xem [LICENSE hiện có](LICENSE); giữ nguyên điều khoản của dự án và các crate.
+
+Ghi công fursonek và 100dayvibecoding; giữ nguyên lịch sử. các crate `motion`, `shapes`, `compose` có giấy phép riêng MIT/Apache theo repo.
+
+Chủ repo / liên hệ: [@duongdvh](https://github.com/duongdvh). Báo lỗi tại [Issues](https://github.com/duongdvh/HD-Smooth-PRM/issues).
+
+**Tài liệu chi tiết trước lần chuẩn hóa:** [README.md](https://github.com/duongdvh/HD-Smooth-PRM/blob/9e153efadca1d50cd0526b15f06ede43896e873f/README.md). Giữ liên kết để tra cứu hướng dẫn nâng cao và quy tắc cũ; kiểm tra lại nếu mã nguồn thay đổi.
