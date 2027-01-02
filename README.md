@@ -16,21 +16,6 @@ Hình trình diễn có sẵn, xem thêm [ảnh giao diện tối](docs/images/d
 
 [Mở demo / xem bản phát hành](https://github.com/duongdvh/HD-Smooth-PRM/releases)
 
-## Mục lục
-
-- [Giới thiệu](#giới-thiệu)
-- [Tính năng chính](#tính-năng-chính)
-- [Công nghệ sử dụng](#công-nghệ-sử-dụng)
-- [Yêu cầu hệ thống và cài đặt](#yêu-cầu-hệ-thống-và-cài-đặt)
-- [Cách dùng](#cách-dùng)
-- [Cấu hình và biến môi trường](#cấu-hình-và-biến-môi-trường)
-- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
-- [Kiểm thử](#kiểm-thử)
-- [Lộ trình](#lộ-trình)
-- [Đóng góp](#đóng-góp)
-- [Câu hỏi thường gặp](#câu-hỏi-thường-gặp)
-- [Giấy phép và liên hệ](#giấy-phép-và-liên-hệ)
-
 ## Giới thiệu
 
 Dự án cộng đồng dựa trên [Smooth](https://github.com/fursonek/smooth) của fursonek và [Smooth Pro](https://github.com/100dayvibecoding/smooth-pro), do @duongdvh phát triển tiếp; thay thế Taskbar, Start, Alt+Tab và cài đặt nhanh.
