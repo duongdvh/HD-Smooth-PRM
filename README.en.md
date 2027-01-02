@@ -16,21 +16,6 @@ Existing preview; see [dark UI](docs/images/dark.jpg).
 
 [Open demo / view releases](https://github.com/duongdvh/HD-Smooth-PRM/releases)
 
-## Table of contents
-
-- [Introduction](#introduction)
-- [Features](#features)
-- [Technology](#technology)
-- [System requirements and installation](#system-requirements-and-installation)
-- [Usage](#usage)
-- [Configuration](#configuration)
-- [Directory structure](#directory-structure)
-- [Testing](#testing)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [FAQ](#faq)
-- [License and contact](#license-and-contact)
-
 ## Introduction
 
 Community development building on fursonek’s [Smooth](https://github.com/fursonek/smooth) and [Smooth Pro](https://github.com/100dayvibecoding/smooth-pro), maintained by @duongdvh; replaces Taskbar, Start, Alt+Tab and quick settings.
